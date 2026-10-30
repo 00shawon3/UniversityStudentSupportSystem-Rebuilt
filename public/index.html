@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Student Support System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">UniSupport</div>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#services">Services</a>
+            <a href="#about">About</a>
+        </nav>
+        <button class="login-btn" onclick="showLogin()">Login</button>
+    </header>
+
+    <main>
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <p class="tagline">YOUR UNIVERSITY, CONNECTED</p>
+                <h1>University Student<br>Support System</h1>
+                <p class="hero-text">
+                    One platform for complaints, university notices,
+                    and lost & found items. Get the support you need,
+                    all in one place.
+                </p>
+                <button class="primary-btn" onclick="showLogin()">
+                    Get Started →
+                </button>
+            </div>
+        </section>
+
+        <section class="services" id="services">
+            <p class="section-label">WHAT WE OFFER</p>
+            <h2>Everything in One Place</h2>
+            <p class="section-description">
+                Simple and convenient services designed for students.
+            </p>
+
+            <div class="service-grid">
+                <article class="service-card">
+                    <div class="service-icon">📢</div>
+                    <h3>Complaints</h3>
+                    <p>Submit university issues and track their progress.</p>
+                </article>
+
+                <article class="service-card">
+                    <div class="service-icon">📋</div>
+                    <h3>Notice Board</h3>
+                    <p>Stay updated with important university announcements.</p>
+                </article>
+
+                <article class="service-card">
+                    <div class="service-icon">🔎</div>
+                    <h3>Lost & Found</h3>
+                    <p>Report missing belongings or help return found items.</p>
+                </article>
+
+                <article class="service-card">
+                    <div class="service-icon">🤝</div>
+                    <h3>Item Claims</h3>
+                    <p>Submit a claim to recover your lost belongings.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="about" id="about">
+            <h2>Support for Every Student</h2>
+            <p>
+                A centralized platform to make university support
+                services easier to access and manage.
+            </p>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 University Student Support System</p>
+    </footer>
+    
+<div id="login-modal" class="login-modal" style="display: none;">
+    <div class="login-box">
+        <button class="close-btn" onclick="closeLogin()">×</button>
+        <h2>Welcome Back</h2>
+        <p>Login to your student support account.</p>
+
+        <form id="login-form">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password" required>
+
+            <button type="submit" class="primary-btn">Login</button>
+        </form>
+
+        <p class="register-text">
+            Don't have an account?
+            <a href="#" onclick="showRegister(); return false;">Register</a>
+        </p>
+    </div>
+</div>
+
+<div id="register-modal" class="login-modal" style="display: none;">
+    <div class="login-box">
+        <button class="close-btn" onclick="closeRegister()">×</button>
+        <h2>Create Account</h2>
+        <p>Register for University Student Support System.</p>
+
+        
+<form id="register-form">
+    <label for="reg-name">Full Name</label>
+    <input type="text" id="reg-name" placeholder="Enter your full name" required>
+
+    <label for="reg-student-id">Student ID</label>
+    <input
+        type="text"
+        id="reg-student-id"
+        placeholder="251-115-003"
+        pattern="[0-9]{3}-[0-9]{3}-[0-9]{3}"
+        title="Student ID format: 251-115-003"
+        required
+    >
+
+    <label for="reg-email">Email Address</label>
+    <input type="email" id="reg-email" placeholder="Enter your email" required>
+
+    <label for="reg-department">Department</label>
+    <select id="reg-department" required>
+        <option value="">Select Department</option>
+        <option value="CSE">Computer Science and Engineering</option>
+        <option value="EEE">Electrical and Electronic Engineering</option>
+        <option value="BBA">Business Administration</option>
+        <option value="English">English</option>
+        <option value="LLB">LLB</option>
+        <option value="Data Science">Data Science</option>
+    </select>
+
+    <label for="reg-password">Password</label>
+    <input
+        type="password"
+        id="reg-password"
+        placeholder="At least 8 characters"
+        minlength="8"
+        required
+    >
+
+    <label for="reg-confirm-password">Confirm Password</label>
+    <input
+        type="password"
+        id="reg-confirm-password"
+        placeholder="Re-enter your password"
+        minlength="8"
+        required
+    >
+
+    <button type="submit" class="primary-btn">Create Account</button>
+</form>
+
+
+        <p class="register-text">
+            Already registered?
+            <a href="#" onclick="showLogin(); return false;">Login</a>
+        </p>
+    </div>
+</div>
+
+    <script src="script.js"></script>
+</body>
+</html>

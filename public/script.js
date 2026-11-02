@@ -47,10 +47,8 @@ document.getElementById("login-form").addEventListener("submit", async function(
         alert("Welcome, " + result.student.name + "!");
 
         // Save the logged-in student's basic information for the next step.
-        sessionStorage.setItem(
-            "student",
-            JSON.stringify(result.student)
-        );
+        closeLogin();
+window.location.href = "/dashboard.html";
 
         // Dashboard will be connected in the next step.
 

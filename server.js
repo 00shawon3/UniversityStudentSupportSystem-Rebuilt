@@ -1,4 +1,5 @@
 
+const session = require("express-session");
 const express = require("express");
 const path = require("path");
 
@@ -25,13 +26,25 @@ db.getConnection()
         connection.release();
     })
     .catch(error => {
-        console.error("Database connection failed:", error.message);
-    });
+    console.error("Database connection failed:", error);
+});
 
 
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax",
+        maxAge: 1000 * 60 * 60 * 2
+    }
+}));
 
 // Frontend files
 app.use(express.static(path.join(__dirname, "public")));
@@ -147,6 +160,7 @@ app.post("/api/login", async (req, res) => {
                 message: "Invalid Student ID/Email or password."
             });
         }
+        req.session.studentId = student.id;
 
         res.json({
             message: "Login successful!",
@@ -167,7 +181,128 @@ app.post("/api/login", async (req, res) => {
         });
     }
 });
+// Check Student Login Session
+app.get("/api/me", async (req, res) => {
+    try {
+        if (!req.session.studentId) {
+            return res.status(401).json({
+                message: "Please login first."
+            });
+        }
 
+        const [students] = await db.execute(
+            `SELECT id, name, student_id, email, department
+             FROM students WHERE id = ?`,
+            [req.session.studentId]
+        );
+
+        if (students.length === 0) {
+            return res.status(401).json({
+                message: "Student account not found."
+            });
+        }
+
+        res.json({
+            loggedIn: true,
+            student: students[0]
+        });
+
+    } catch (error) {
+        console.error("Session error:", error.message);
+        res.status(500).json({
+            message: "Unable to check login session."
+        });
+    }
+});
+// Student Logout API
+app.post("/api/logout", (req, res) => {
+    req.session.destroy((error) => {
+        if (error) {
+            return res.status(500).json({
+                message: "Logout failed."
+            });
+        }
+
+        res.clearCookie("connect.sid");
+
+        res.json({
+            message: "Logout successful!"
+        });
+    });
+});
+// Student Complaint Submission API
+app.post("/api/complaints", async (req, res) => {
+    try {
+        // Check student login
+        if (!req.session.studentId) {
+            return res.status(401).json({
+                message: "Please login first."
+            });
+        }
+
+        const { title, description, image_path } = req.body;
+
+        // Validate required fields
+        if (!title || !description) {
+            return res.status(400).json({
+                message: "Title and description are required."
+            });
+        }
+
+        // Insert complaint into database
+        await db.execute(
+            `INSERT INTO complaints
+             (student_id, title, description, image_path)
+             VALUES (?, ?, ?, ?)`,
+            [
+                req.session.studentId,
+                title.trim(),
+                description.trim(),
+                image_path || null
+            ]
+        );
+
+        res.status(201).json({
+            message: "Complaint submitted successfully!"
+        });
+
+    } catch (error) {
+        console.error("Complaint submission error:", error.message);
+
+        res.status(500).json({
+            message: "Failed to submit complaint."
+        });
+    }
+});
+// Student Complaint Tracking API
+app.get("/api/complaints", async (req, res) => {
+    try {
+        if (!req.session.studentId) {
+            return res.status(401).json({
+                message: "Please login first."
+            });
+        }
+
+        const [complaints] = await db.execute(
+            `SELECT id, title, description, image_path, status, created_at
+             FROM complaints
+             WHERE student_id = ?
+             ORDER BY created_at DESC`,
+            [req.session.studentId]
+        );
+
+        res.json({
+            complaints: complaints
+        });
+
+    } catch (error) {
+        console.error("Complaint tracking error:", error.message);
+
+        res.status(500).json({
+            message: "Failed to load complaints."
+        });
+    }
+});
 
 
 // Start server

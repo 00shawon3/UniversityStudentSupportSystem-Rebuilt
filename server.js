@@ -24,9 +24,13 @@ const db = mysql.createPool({
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
+
+    // Aiven SSL Certificate configuration
     ssl: process.env.DB_SSL_CA
         ? {
-            ca: process.env.DB_SSL_CA,
+            ca: process.env.DB_SSL_CA
+                .replace(/\\n/g, "\n")
+                .trim(),
             rejectUnauthorized: true
         }
         : undefined
@@ -46,6 +50,7 @@ db.getConnection()
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Session Configuration
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,

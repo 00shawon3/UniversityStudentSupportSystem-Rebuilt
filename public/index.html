@@ -4,171 +4,440 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>University Student Support System</title>
+    <meta name="theme-color" content="#123B67">
+    <title>UniSupport | University Student Support System</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+    <!-- NAVBAR -->
     <header class="navbar">
-        <div class="logo">UniSupport</div>
+        <a href="#home" class="logo">
+            Uni<span>Support</span>
+        </a>
+
         <nav>
             <a href="#home">Home</a>
             <a href="#services">Services</a>
             <a href="#about">About</a>
         </nav>
-        <button class="login-btn" onclick="showLogin()">Login</button>
+
+        <button class="login-btn" onclick="showLogin()">
+            Student Login
+        </button>
     </header>
 
     <main>
+
+        <!-- HERO SECTION -->
         <section class="hero" id="home">
+
             <div class="hero-content">
-                <p class="tagline">YOUR UNIVERSITY, CONNECTED</p>
-                <h1>University Student<br>Support System</h1>
+                <span class="tagline">
+                    UNIVERSITY STUDENT SUPPORT PORTAL
+                </span>
+
+                <h1>
+                    Your University.<br>
+                    <span>Your Support.</span>
+                </h1>
+
                 <p class="hero-text">
-                    One platform for complaints, university notices,
-                    and lost & found items. Get the support you need,
-                    all in one place.
+                    A centralized platform connecting students with
+                    essential university services. Report issues,
+                    stay informed and find what matters.
                 </p>
-                <button class="primary-btn" onclick="showLogin()">
-                    Get Started →
-                </button>
+
+                <div class="hero-actions">
+                    <button class="primary-btn" onclick="showLogin()">
+                        Access Student Portal
+                        <span>→</span>
+                    </button>
+                </div>
+
+                <div class="hero-note">
+                    <span>✓</span> Simple & Convenient
+                    <span>✓</span> Student Focused
+                </div>
             </div>
+
+            <!-- CAMPUS IMAGE -->
+            <div class="hero-image">
+                <img
+                    src="/campus.jpg"
+                    alt="Metropolitan University Campus"
+                >
+
+                <div class="hero-image-caption">
+                    <span class="caption-line"></span>
+                    <div>
+                        <strong>One University. One Platform.</strong>
+                        <p>Making student support accessible.</p>
+                    </div>
+                </div>
+            </div>
+
         </section>
 
+
+        <!-- SERVICES SECTION -->
         <section class="services" id="services">
-            <p class="section-label">WHAT WE OFFER</p>
-            <h2>Everything in One Place</h2>
-            <p class="section-description">
-                Simple and convenient services designed for students.
-            </p>
+
+            <div class="section-heading">
+                <span class="section-label">WHAT WE OFFER</span>
+
+                <h2>
+                    Everything Students Need,<br>
+                    <span>All in One Place.</span>
+                </h2>
+
+                <p class="section-description">
+                    Explore our essential support services designed
+                    to make university life easier and more connected.
+                </p>
+            </div>
 
             <div class="service-grid">
-                <article class="service-card">
-                    <div class="service-icon">📢</div>
-                    <h3>Complaints</h3>
-                    <p>Submit university issues and track their progress.</p>
+
+                <!-- COMPLAINTS -->
+                <article class="service-card complaint-card">
+
+                    <div class="service-card-top">
+                        <span class="service-number">01 / REPORT</span>
+
+                        <svg viewBox="0 0 64 64" aria-hidden="true">
+                            <path d="M8 25L34 15V49L8 39V25Z"/>
+                            <path d="M34 21L49 15V49L34 43"/>
+                            <path d="M15 41L20 55H29L25 45"/>
+                            <path d="M53 24Q62 32 53 40"/>
+                            <path d="M57 16Q70 32 57 48"/>
+                        </svg>
+                    </div>
+
+                    <div class="service-card-content">
+                        <h3>Complaints & Issues</h3>
+
+                        <p>
+                            Facing a university-related problem?
+                            Submit your complaint and keep track
+                            of its progress in one place.
+                        </p>
+
+                        <a href="#" onclick="showLogin(); return false;">
+                            Report an Issue <span>→</span>
+                        </a>
+                    </div>
+
+                    <span class="card-watermark">01</span>
                 </article>
 
-                <article class="service-card">
-                    <div class="service-icon">📋</div>
-                    <h3>Notice Board</h3>
-                    <p>Stay updated with important university announcements.</p>
+
+                <!-- NOTICE BOARD -->
+                <article class="service-card notice-card">
+
+                    <div class="service-card-top">
+                        <span class="service-number">02 / UPDATES</span>
+
+                        <svg viewBox="0 0 64 64" aria-hidden="true">
+                            <rect x="12" y="7" width="40" height="50" rx="3"/>
+                            <path d="M22 20H42"/>
+                            <path d="M22 29H42"/>
+                            <path d="M22 38H42"/>
+                            <path d="M22 47H35"/>
+                            <path d="M20 7V13"/>
+                            <path d="M44 7V13"/>
+                        </svg>
+                    </div>
+
+                    <div class="service-card-content">
+                        <h3>Notice Board</h3>
+
+                        <p>
+                            Access important university announcements,
+                            academic updates and official notices.
+                        </p>
+
+                        <a href="#" onclick="showLogin(); return false;">
+                            View Notices <span>→</span>
+                        </a>
+                    </div>
+
+                    <span class="card-watermark">02</span>
                 </article>
 
-                <article class="service-card">
-                    <div class="service-icon">🔎</div>
-                    <h3>Lost & Found</h3>
-                    <p>Report missing belongings or help return found items.</p>
+
+                <!-- LOST AND FOUND -->
+                <article class="service-card lost-card">
+
+                    <div class="service-card-top">
+                        <span class="service-number">03 / DISCOVER</span>
+
+                        <svg viewBox="0 0 64 64" aria-hidden="true">
+                            <circle cx="27" cy="27" r="17"/>
+                            <path d="M40 40L56 56"/>
+                            <path d="M20 27H34"/>
+                            <path d="M27 20V34"/>
+                            <path d="M19 12L13 18"/>
+                        </svg>
+                    </div>
+
+                    <div class="service-card-content">
+                        <h3>Lost & Found</h3>
+
+                        <p>
+                            Report missing belongings or browse
+                            found items to reconnect people
+                            with their belongings.
+                        </p>
+
+                        <a href="#" onclick="showLogin(); return false;">
+                            Explore Items <span>→</span>
+                        </a>
+                    </div>
+
+                    <span class="card-watermark">03</span>
                 </article>
 
-                <article class="service-card">
-                    <div class="service-icon">🤝</div>
-                    <h3>Item Claims</h3>
-                    <p>Submit a claim to recover your lost belongings.</p>
+
+                <!-- ITEM CLAIMS -->
+                <article class="service-card claims-card">
+
+                    <div class="service-card-top">
+                        <span class="service-number">04 / RECOVER</span>
+
+                        <svg viewBox="0 0 64 64" aria-hidden="true">
+                            <path d="M8 34L19 23L31 33L42 22L56 34"/>
+                            <path d="M12 39L27 52Q32 57 37 52L53 37"/>
+                            <path d="M23 37L30 43Q34 47 38 42L43 37"/>
+                            <path d="M20 14H44"/>
+                            <path d="M32 7V14"/>
+                        </svg>
+                    </div>
+
+                    <div class="service-card-content">
+                        <h3>Item Claims</h3>
+
+                        <p>
+                            Found your missing item?
+                            Submit a claim and follow
+                            the recovery process.
+                        </p>
+
+                        <a href="#" onclick="showLogin(); return false;">
+                            Submit a Claim <span>→</span>
+                        </a>
+                    </div>
+
+                    <span class="card-watermark">04</span>
                 </article>
+
             </div>
         </section>
 
+
+        <!-- ABOUT SECTION -->
         <section class="about" id="about">
-            <h2>Support for Every Student</h2>
-            <p>
-                A centralized platform to make university support
-                services easier to access and manage.
-            </p>
+
+            <div class="about-content">
+                <span class="section-label">ABOUT UNISUPPORT</span>
+
+                <h2>
+                    Better Support.<br>
+                    <span>Better University Experience.</span>
+                </h2>
+
+                <p>
+                    UniSupport is designed to simplify communication
+                    between students and university support services.
+                    Our goal is to make reporting issues, accessing
+                    information and managing lost belongings easier
+                    through one centralized platform.
+                </p>
+
+                <button class="primary-btn" onclick="showLogin()">
+                    Explore Student Portal →
+                </button>
+            </div>
+
+            <div class="about-side">
+                <div class="about-side-line"></div>
+                <p>STUDENT CENTRIC</p>
+                <h3>One Platform.<br>Multiple Solutions.</h3>
+            </div>
+
         </section>
+
     </main>
 
-    <footer>
-        <p>© 2026 University Student Support System</p>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="footer-main">
+
+            <div>
+                <a href="#home" class="logo footer-logo">
+                    Uni<span>Support</span>
+                </a>
+
+                <p>
+                    Your university support,<br>
+                    all in one place.
+                </p>
+            </div>
+
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <a href="#home">Home</a>
+                <a href="#services">Services</a>
+                <a href="#about">About</a>
+            </div>
+
+            <div class="footer-links">
+                <h4>Student Portal</h4>
+                <a href="#" onclick="showLogin(); return false;">Login</a>
+                <a href="#" onclick="showRegister(); return false;">Register</a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 University Student Support System.</p>
+            <p>Designed for Students.</p>
+        </div>
+
     </footer>
-    
-<div id="login-modal" class="login-modal" style="display: none;">
-    <div class="login-box">
-        <button class="close-btn" onclick="closeLogin()">×</button>
-        <h2>Welcome Back</h2>
-        <p>Login to your student support account.</p>
 
-        <form id="login-form">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" placeholder="Enter your email" required>
 
-            <label for="password">Password</label>
-            <input type="password" id="password" placeholder="Enter your password" required>
+    <!-- LOGIN MODAL -->
+    <div id="login-modal" class="login-modal" style="display: none;">
 
-            <button type="submit" class="primary-btn">Login</button>
-        </form>
+        <div class="login-box">
+            <button class="close-btn" onclick="closeLogin()">×</button>
 
-        <p class="register-text">
-            Don't have an account?
-            <a href="#" onclick="showRegister(); return false;">Register</a>
-        </p>
+            <h2>Welcome Back</h2>
+            <p>Login to your student support account.</p>
+
+            <form id="login-form">
+
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <button type="submit" class="primary-btn">
+                    Login
+                </button>
+
+            </form>
+
+            <p class="register-text">
+                Don't have an account?
+                <a href="#" onclick="showRegister(); return false;">
+                    Register
+                </a>
+            </p>
+        </div>
+
     </div>
-</div>
-
-<div id="register-modal" class="login-modal" style="display: none;">
-    <div class="login-box">
-        <button class="close-btn" onclick="closeRegister()">×</button>
-        <h2>Create Account</h2>
-        <p>Register for University Student Support System.</p>
-
-        
-<form id="register-form">
-    <label for="reg-name">Full Name</label>
-    <input type="text" id="reg-name" placeholder="Enter your full name" required>
-
-    <label for="reg-student-id">Student ID</label>
-    <input
-        type="text"
-        id="reg-student-id"
-        placeholder="251-115-003"
-        pattern="[0-9]{3}-[0-9]{3}-[0-9]{3}"
-        title="Student ID format: 251-115-003"
-        required
-    >
-
-    <label for="reg-email">Email Address</label>
-    <input type="email" id="reg-email" placeholder="Enter your email" required>
-
-    <label for="reg-department">Department</label>
-    <select id="reg-department" required>
-        <option value="">Select Department</option>
-        <option value="CSE">Computer Science and Engineering</option>
-        <option value="EEE">Electrical and Electronic Engineering</option>
-        <option value="BBA">Business Administration</option>
-        <option value="English">English</option>
-        <option value="LLB">LLB</option>
-        <option value="Data Science">Data Science</option>
-    </select>
-
-    <label for="reg-password">Password</label>
-    <input
-        type="password"
-        id="reg-password"
-        placeholder="At least 8 characters"
-        minlength="8"
-        required
-    >
-
-    <label for="reg-confirm-password">Confirm Password</label>
-    <input
-        type="password"
-        id="reg-confirm-password"
-        placeholder="Re-enter your password"
-        minlength="8"
-        required
-    >
-
-    <button type="submit" class="primary-btn">Create Account</button>
-</form>
 
 
-        <p class="register-text">
-            Already registered?
-            <a href="#" onclick="showLogin(); return false;">Login</a>
-        </p>
+    <!-- REGISTRATION MODAL -->
+    <div id="register-modal" class="login-modal" style="display: none;">
+
+        <div class="login-box">
+            <button class="close-btn" onclick="closeRegister()">×</button>
+
+            <h2>Create Account</h2>
+            <p>Register for University Student Support System.</p>
+
+            <form id="register-form">
+
+                <label for="reg-name">Full Name</label>
+                <input
+                    type="text"
+                    id="reg-name"
+                    placeholder="Enter your full name"
+                    required
+                >
+
+                <label for="reg-student-id">Student ID</label>
+                <input
+                    type="text"
+                    id="reg-student-id"
+                    placeholder="251-115-003"
+                    pattern="[0-9]{3}-[0-9]{3}-[0-9]{3}"
+                    title="Student ID format: 251-115-003"
+                    required
+                >
+
+                <label for="reg-email">Email Address</label>
+                <input
+                    type="email"
+                    id="reg-email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+                <label for="reg-department">Department</label>
+                <select id="reg-department" required>
+                    <option value="">Select Department</option>
+                    <option value="CSE">Computer Science and Engineering</option>
+                    <option value="EEE">Electrical and Electronic Engineering</option>
+                    <option value="BBA">Business Administration</option>
+                    <option value="English">English</option>
+                    <option value="LLB">LLB</option>
+                    <option value="Data Science">Data Science</option>
+                </select>
+
+                <label for="reg-password">Password</label>
+                <input
+                    type="password"
+                    id="reg-password"
+                    placeholder="At least 8 characters"
+                    minlength="8"
+                    required
+                >
+
+                <label for="reg-confirm-password">Confirm Password</label>
+                <input
+                    type="password"
+                    id="reg-confirm-password"
+                    placeholder="Re-enter your password"
+                    minlength="8"
+                    required
+                >
+
+                <button type="submit" class="primary-btn">
+                    Create Account
+                </button>
+
+            </form>
+
+            <p class="register-text">
+                Already registered?
+                <a href="#" onclick="showLogin(); return false;">
+                    Login
+                </a>
+            </p>
+
+        </div>
+
     </div>
-</div>
+
 
     <script src="script.js"></script>
+
 </body>
 </html>

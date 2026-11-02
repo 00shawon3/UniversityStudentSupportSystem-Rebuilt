@@ -4,112 +4,372 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Dashboard - UniSupport</title>
+    <meta name="theme-color" content="#123B67">
+    <title>Student Dashboard | UniSupport</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
 
-    <header class="navbar">
-        <div class="logo">UniSupport</div>
-        <span id="student-name">Student Dashboard</span>
-        <button class="login-btn" onclick="logout()">Logout</button>
-    </header>
+<body class="dashboard-page">
 
-    <main class="dashboard-container">
+    <div class="dashboard-layout">
 
-        <section class="dashboard-welcome">
-            <p class="section-label">STUDENT PORTAL</p>
-            <h1>Welcome, <span id="welcome-name">Student</span>!</h1>
-            <p>Manage your university support services from one place.</p>
-        </section>
+        <!-- SIDEBAR -->
+        <aside class="dashboard-sidebar">
 
-        <section class="profile-card">
-            <h2>My Profile</h2>
-            <div class="profile-details">
-                <p><strong>Name:</strong> <span id="profile-name">Loading...</span></p>
-                <p><strong>Student ID:</strong> <span id="profile-id">Loading...</span></p>
-                <p><strong>Email:</strong> <span id="profile-email">Loading...</span></p>
-                <p><strong>Department:</strong> <span id="profile-department">Loading...</span></p>
-            </div>
-        </section>
+            <a href="index.html" class="logo dashboard-logo">
+                Uni<span>Support</span>
+            </a>
 
-        <section class="dashboard-services">
-            <h2>Student Services</h2>
+            <div class="sidebar-heading">MAIN MENU</div>
 
-            <div class="dashboard-grid">
+            <nav class="sidebar-nav">
+                <a href="#dashboard-home" class="sidebar-link active">
+                    <span class="sidebar-icon">⌂</span>
+                    Dashboard
+                </a>
 
-                <article class="dashboard-card">
-                    <div class="service-icon">📢</div>
-                    <h3>Complaints</h3>
-                    <p>Submit university issues and track their progress.</p>
-                    <button class="primary-btn" onclick="openComplaints()">
-                        Open Complaints
-                    </button>
-                </article>
+                <a href="#student-services" class="sidebar-link">
+                    <span class="sidebar-icon">▦</span>
+                    Student Services
+                </a>
 
-                <article class="dashboard-card">
-                    <div class="service-icon">📋</div>
-                    <h3>Notice Board</h3>
-                    <p>View important university announcements.</p>
-                    <button class="primary-btn" disabled>Coming Soon</button>
-                </article>
+                <a href="#complaint-section" class="sidebar-link">
+                    <span class="sidebar-icon">▤</span>
+                    My Complaints
+                </a>
 
-                <article class="dashboard-card">
-                    <div class="service-icon">🔎</div>
-                    <h3>Lost & Found</h3>
-                    <p>Report missing or found belongings.</p>
-                    <button class="primary-btn" disabled>Coming Soon</button>
-                </article>
+                <a href="#profile-section" class="sidebar-link">
+                    <span class="sidebar-icon">◉</span>
+                    My Profile
+                </a>
+            </nav>
 
-                <article class="dashboard-card">
-                    <div class="service-icon">🤝</div>
-                    <h3>Item Claims</h3>
-                    <p>Submit claims to recover lost belongings.</p>
-                    <button class="primary-btn" disabled>Coming Soon</button>
-                </article>
+            <div class="sidebar-bottom">
+                <div class="sidebar-help">
+                    <strong>Need Assistance?</strong>
+                    <p>Use our student support services to report an issue.</p>
+                </div>
 
-            </div>
-        </section>
-
-        <!-- Complaint Management Section -->
-        <section class="complaint-section" id="complaint-section" style="display: none;">
-
-            <h2>Submit a Complaint</h2>
-            <p>Describe your university-related issue below.</p>
-
-            <form id="complaint-form">
-
-                <label for="complaint-title">Complaint Title</label>
-                <input type="text" id="complaint-title"
-                       placeholder="Enter complaint title" required>
-
-                <label for="complaint-description">Description</label>
-                <textarea id="complaint-description"
-                          placeholder="Describe your complaint..."
-                          rows="5" required></textarea>
-
-                <label for="complaint-image">Attach Image (Optional)</label>
-                <input type="file" id="complaint-image" accept="image/*">
-
-                <button type="submit" class="primary-btn">
-                    Submit Complaint
+                <button class="sidebar-logout" onclick="logout()">
+                    <span>↪</span> Logout
                 </button>
-
-            </form>
-
-            <h2>My Complaints</h2>
-            <div id="complaint-list">
-                <p>Your submitted complaints will appear here.</p>
             </div>
 
-        </section>
+        </aside>
 
-    </main>
 
-    <footer>
-        <p>© 2026 University Student Support System</p>
-    </footer>
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+
+            <!-- TOP HEADER -->
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-breadcrumb">STUDENT PORTAL / DASHBOARD</p>
+                    <h2>Student Dashboard</h2>
+                </div>
+
+                <div class="dashboard-user">
+                    <div class="user-avatar" id="user-avatar">S</div>
+                    <span id="student-name">Student</span>
+                </div>
+            </header>
+
+
+            <!-- WELCOME SECTION -->
+            <section class="dashboard-welcome" id="dashboard-home">
+
+                <div class="welcome-content">
+                    <p class="section-label">WELCOME TO UNISUPPORT</p>
+
+                    <h1>
+                        Welcome, <span id="welcome-name">Student</span>!
+                    </h1>
+
+                    <p>
+                        Manage your university support services
+                        and stay connected with your university.
+                    </p>
+                </div>
+
+                <div class="welcome-decoration">
+                    <div class="welcome-decoration-inner">
+                        <span>US</span>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- PROFILE SECTION -->
+            <section class="profile-section" id="profile-section">
+
+                <div class="dashboard-section-heading">
+                    <div>
+                        <p class="section-label">PERSONAL INFORMATION</p>
+                        <h2>My Profile</h2>
+                    </div>
+                </div>
+
+                <div class="profile-card">
+
+                    <div class="profile-card-header">
+                        <div class="profile-avatar">S</div>
+
+                        <div>
+                            <h3 id="profile-name">Loading...</h3>
+                            <p>Student Account</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-details">
+
+                        <div class="profile-detail">
+                            <span>STUDENT ID</span>
+                            <strong id="profile-id">Loading...</strong>
+                        </div>
+
+                        <div class="profile-detail">
+                            <span>EMAIL ADDRESS</span>
+                            <strong id="profile-email">Loading...</strong>
+                        </div>
+
+                        <div class="profile-detail">
+                            <span>DEPARTMENT</span>
+                            <strong id="profile-department">Loading...</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- STUDENT SERVICES -->
+            <section class="dashboard-services" id="student-services">
+
+                <div class="dashboard-section-heading">
+                    <div>
+                        <p class="section-label">YOUR UNIVERSITY RESOURCES</p>
+                        <h2>Student Services</h2>
+                    </div>
+                    <p class="section-subtitle">
+                        Everything you need in one place.
+                    </p>
+                </div>
+
+
+                <div class="dashboard-grid">
+
+                    <!-- COMPLAINTS -->
+                    <article class="dashboard-card dashboard-complaint-card">
+
+                        <div class="dashboard-card-icon">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <path d="M12 12H52V43H29L17 53V43H12Z"/>
+                                <path d="M22 23H42"/>
+                                <path d="M22 32H37"/>
+                            </svg>
+                        </div>
+
+                        <span class="dashboard-card-number">01</span>
+
+                        <h3>Complaints</h3>
+
+                        <p>
+                            Submit university-related issues
+                            and track their progress.
+                        </p>
+
+                        <button class="service-action"
+                                onclick="openComplaints()">
+                            Open Complaints <span>→</span>
+                        </button>
+
+                    </article>
+
+
+                    <!-- NOTICE BOARD -->
+                    <article class="dashboard-card">
+
+                        <div class="dashboard-card-icon">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <rect x="13" y="8" width="38" height="48" rx="3"/>
+                                <path d="M23 21H41"/>
+                                <path d="M23 30H41"/>
+                                <path d="M23 39H41"/>
+                                <path d="M23 48H34"/>
+                            </svg>
+                        </div>
+
+                        <span class="dashboard-card-number">02</span>
+
+                        <h3>Notice Board</h3>
+
+                        <p>
+                            Stay updated with university
+                            announcements and notices.
+                        </p>
+
+                        <button class="service-action" disabled>
+                            Coming Soon
+                        </button>
+
+                    </article>
+
+
+                    <!-- LOST & FOUND -->
+                    <article class="dashboard-card">
+
+                        <div class="dashboard-card-icon">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <circle cx="27" cy="27" r="17"/>
+                                <path d="M40 40L55 55"/>
+                                <path d="M27 19V35"/>
+                                <path d="M19 27H35"/>
+                            </svg>
+                        </div>
+
+                        <span class="dashboard-card-number">03</span>
+
+                        <h3>Lost & Found</h3>
+
+                        <p>
+                            Report missing items or find
+                            belongings reported by others.
+                        </p>
+
+                        <button class="service-action" disabled>
+                            Coming Soon
+                        </button>
+
+                    </article>
+
+
+                    <!-- ITEM CLAIMS -->
+                    <article class="dashboard-card">
+
+                        <div class="dashboard-card-icon">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <path d="M10 19L32 8L54 19V45L32 56L10 45Z"/>
+                                <path d="M10 19L32 31L54 19"/>
+                                <path d="M32 31V56"/>
+                                <path d="M21 14L43 25"/>
+                            </svg>
+                        </div>
+
+                        <span class="dashboard-card-number">04</span>
+
+                        <h3>Item Claims</h3>
+
+                        <p>
+                            Submit a claim to recover
+                            your lost belongings.
+                        </p>
+
+                        <button class="service-action" disabled>
+                            Coming Soon
+                        </button>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- COMPLAINT MANAGEMENT -->
+            <section class="complaint-section"
+                     id="complaint-section"
+                     style="display: none;">
+
+                <div class="dashboard-section-heading">
+                    <div>
+                        <p class="section-label">STUDENT SUPPORT</p>
+                        <h2>Complaint Management</h2>
+                    </div>
+                </div>
+
+                <div class="complaint-form-card">
+
+                    <h3>Submit a Complaint</h3>
+
+                    <p>
+                        Describe your university-related issue below.
+                    </p>
+
+                    <form id="complaint-form">
+
+                        <label for="complaint-title">
+                            Complaint Title
+                        </label>
+
+                        <input
+                            type="text"
+                            id="complaint-title"
+                            placeholder="Enter complaint title"
+                            required
+                        >
+
+                        <label for="complaint-description">
+                            Description
+                        </label>
+
+                        <textarea
+                            id="complaint-description"
+                            placeholder="Describe your complaint..."
+                            rows="5"
+                            required
+                        ></textarea>
+
+                        <label for="complaint-image">
+                            Attach Image (Optional)
+                        </label>
+
+                        <input
+                            type="file"
+                            id="complaint-image"
+                            accept="image/*"
+                        >
+
+                        <button type="submit" class="primary-btn">
+                            Submit Complaint →
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <div class="complaint-history">
+
+                    <div class="dashboard-section-heading">
+                        <div>
+                            <p class="section-label">YOUR SUBMISSIONS</p>
+                            <h2>My Complaints</h2>
+                        </div>
+                    </div>
+
+                    <div id="complaint-list">
+                        <p>Your submitted complaints will appear here.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                <p>© 2026 University Student Support System.</p>
+                <p>Designed for Students.</p>
+            </footer>
+
+        </main>
+
+    </div>
 
     <script src="dashboard.js"></script>
+
 </body>
 </html>

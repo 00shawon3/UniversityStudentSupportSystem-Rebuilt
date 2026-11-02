@@ -2,33 +2,45 @@
 const session = require("express-session");
 const express = require("express");
 const path = require("path");
-
 const mysql = require("mysql2/promise");
+const bcrypt = require("bcrypt");
 require("dotenv").config();
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
+// Render HTTPS proxy support
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+
+// MySQL Connection Pool
 const db = mysql.createPool({
     host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     waitForConnections: true,
     connectionLimit: 10,
-    queueLimit: 0
+    queueLimit: 0,
+    ssl: process.env.DB_SSL_CA
+        ? {
+            ca: process.env.DB_SSL_CA,
+            rejectUnauthorized: true
+        }
+        : undefined
 });
 
-// Test database connection
+// Test Database Connection
 db.getConnection()
     .then(connection => {
         console.log("MySQL Database Connected Successfully!");
         connection.release();
     })
     .catch(error => {
-    console.error("Database connection failed:", error);
-});
-
+        console.error("Database connection failed:", error.message);
+    });
 
 // Middleware
 app.use(express.json());
@@ -40,28 +52,26 @@ app.use(session({
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         maxAge: 1000 * 60 * 60 * 2
     }
 }));
 
-// Frontend files
+// Frontend Files
 app.use(express.static(path.join(__dirname, "public")));
 
-// Home route
+// Home Route
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-// Test route
+// Test Route
 app.get("/api/test", (req, res) => {
     res.json({
         message: "University Student Support System server is running!"
     });
 });
-
-const bcrypt = require("bcrypt");
 
 // Student Registration API
 app.post("/api/register", async (req, res) => {
@@ -100,8 +110,9 @@ app.post("/api/register", async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         await db.execute(
-            `INSERT INTO students (name, student_id, email, department, password)
-             VALUES (?, ?, ?, ?, ?)`,
+            `INSERT INTO students
+            (name, student_id, email, department, password)
+            VALUES (?, ?, ?, ?, ?)`,
             [name, student_id, email, department, hashedPassword]
         );
 
@@ -117,7 +128,7 @@ app.post("/api/register", async (req, res) => {
     }
 });
 
-/* Student Login API */
+// Student Login API
 app.post("/api/login", async (req, res) => {
     try {
         const { identifier, password } = req.body;
@@ -160,6 +171,7 @@ app.post("/api/login", async (req, res) => {
                 message: "Invalid Student ID/Email or password."
             });
         }
+
         req.session.studentId = student.id;
 
         res.json({
@@ -175,12 +187,12 @@ app.post("/api/login", async (req, res) => {
 
     } catch (error) {
         console.error("Login error:", error.message);
-
         res.status(500).json({
             message: "Login failed. Please try again."
         });
     }
 });
+
 // Check Student Login Session
 app.get("/api/me", async (req, res) => {
     try {
@@ -214,9 +226,10 @@ app.get("/api/me", async (req, res) => {
         });
     }
 });
+
 // Student Logout API
 app.post("/api/logout", (req, res) => {
-    req.session.destroy((error) => {
+    req.session.destroy(error => {
         if (error) {
             return res.status(500).json({
                 message: "Logout failed."
@@ -230,10 +243,10 @@ app.post("/api/logout", (req, res) => {
         });
     });
 });
+
 // Student Complaint Submission API
 app.post("/api/complaints", async (req, res) => {
     try {
-        // Check student login
         if (!req.session.studentId) {
             return res.status(401).json({
                 message: "Please login first."
@@ -242,18 +255,16 @@ app.post("/api/complaints", async (req, res) => {
 
         const { title, description, image_path } = req.body;
 
-        // Validate required fields
         if (!title || !description) {
             return res.status(400).json({
                 message: "Title and description are required."
             });
         }
 
-        // Insert complaint into database
         await db.execute(
             `INSERT INTO complaints
-             (student_id, title, description, image_path)
-             VALUES (?, ?, ?, ?)`,
+            (student_id, title, description, image_path)
+            VALUES (?, ?, ?, ?)`,
             [
                 req.session.studentId,
                 title.trim(),
@@ -268,12 +279,12 @@ app.post("/api/complaints", async (req, res) => {
 
     } catch (error) {
         console.error("Complaint submission error:", error.message);
-
         res.status(500).json({
             message: "Failed to submit complaint."
         });
     }
 });
+
 // Student Complaint Tracking API
 app.get("/api/complaints", async (req, res) => {
     try {
@@ -297,15 +308,13 @@ app.get("/api/complaints", async (req, res) => {
 
     } catch (error) {
         console.error("Complaint tracking error:", error.message);
-
         res.status(500).json({
             message: "Failed to load complaints."
         });
     }
 });
 
-
-// Start server
+// Start Server
 app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+    console.log(`Server running on port ${PORT}`);
 });

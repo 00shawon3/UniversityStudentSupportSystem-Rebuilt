@@ -17,8 +17,8 @@ function closeRegister() {
     document.getElementById("register-modal").style.display = "none";
 }
 
-// Temporary form testing
 
+// Student Login API
 document.getElementById("login-form").addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -44,13 +44,9 @@ document.getElementById("login-form").addEventListener("submit", async function(
             return;
         }
 
-        alert("Welcome, " + result.student.name + "!");
-
-        // Save the logged-in student's basic information for the next step.
+        // Directly go to Student Dashboard
         closeLogin();
-window.location.href = "/dashboard.html";
-
-        // Dashboard will be connected in the next step.
+        window.location.href = "/dashboard.html";
 
     } catch (error) {
         console.error("Login error:", error);
@@ -59,8 +55,7 @@ window.location.href = "/dashboard.html";
 });
 
 
-
-
+// Student Registration API
 document.getElementById("register-form").addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -99,6 +94,7 @@ document.getElementById("register-form").addEventListener("submit", async functi
         }
 
         alert(result.message);
+
         document.getElementById("register-form").reset();
         closeRegister();
         showLogin();
@@ -108,4 +104,3 @@ document.getElementById("register-form").addEventListener("submit", async functi
         alert("Server connection failed. Please try again.");
     }
 });
-

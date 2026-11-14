@@ -354,87 +354,94 @@
 
 
     <!-- REGISTRATION MODAL -->
-    <div id="register-modal" class="login-modal" style="display: none;">
+ 
+<div id="register-modal" class="login-modal" style="display: none;">
 
-        <div class="login-box">
-            <button class="close-btn" onclick="closeRegister()">×</button>
+    <div class="login-box">
+        <button class="close-btn" onclick="closeRegister()">×</button>
 
-            <h2>Create Account</h2>
-            <p>Register for University Student Support System.</p>
+        <h2>Create Account</h2>
+        <p>Register for University Student Support System.</p>
 
-            <form id="register-form">
+        <form id="register-form">
 
-                <label for="reg-name">Full Name</label>
-                <input
-                    type="text"
-                    id="reg-name"
-                    placeholder="Enter your full name"
-                    required
-                >
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name"
+                placeholder="Enter your full name" required>
 
-                <label for="reg-student-id">Student ID</label>
-                <input
-                    type="text"
-                    id="reg-student-id"
-                    placeholder="251-115-003"
-                    pattern="[0-9]{3}-[0-9]{3}-[0-9]{3}"
-                    title="Student ID format: 251-115-003"
-                    required
-                >
+            <label for="reg-student-id">Student ID</label>
+            <input type="text" id="reg-student-id"
+                placeholder="251-115-003"
+                pattern="[0-9]{3}-[0-9]{3}-[0-9]{3}"
+                title="Student ID format: 251-115-003"
+                required>
 
-                <label for="reg-email">Email Address</label>
-                <input
-                    type="email"
-                    id="reg-email"
-                    placeholder="Enter your email"
-                    required
-                >
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email"
+                placeholder="Enter your email" required>
 
-                <label for="reg-department">Department</label>
-                <select id="reg-department" required>
-                    <option value="">Select Department</option>
-                    <option value="CSE">Computer Science and Engineering</option>
-                    <option value="EEE">Electrical and Electronic Engineering</option>
-                    <option value="BBA">Business Administration</option>
-                    <option value="English">English</option>
-                    <option value="LLB">LLB</option>
-                    <option value="Data Science">Data Science</option>
-                </select>
+            <label for="reg-department">Department</label>
+            <select id="reg-department" required>
+                <option value="">Select Department</option>
+                <option value="CSE">Computer Science and Engineering</option>
+                <option value="EEE">Electrical and Electronic Engineering</option>
+                <option value="BBA">Business Administration</option>
+                <option value="English">English</option>
+                <option value="LLB">LLB</option>
+                <option value="Data Science">Data Science</option>
+            </select>
 
-                <label for="reg-password">Password</label>
-                <input
-                    type="password"
-                    id="reg-password"
-                    placeholder="At least 8 characters"
-                    minlength="8"
-                    required
-                >
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password"
+                placeholder="At least 8 characters"
+                minlength="8" required>
 
-                <label for="reg-confirm-password">Confirm Password</label>
-                <input
-                    type="password"
-                    id="reg-confirm-password"
-                    placeholder="Re-enter your password"
-                    minlength="8"
-                    required
-                >
+            <label for="reg-confirm-password">Confirm Password</label>
+            <input type="password" id="reg-confirm-password"
+                placeholder="Re-enter your password"
+                minlength="8" required>
 
-                <button type="submit" class="primary-btn">
-                    Create Account
-                </button>
+            <button type="submit" class="primary-btn">
+                Send OTP
+            </button>
 
-            </form>
+        </form>
 
-            <p class="register-text">
-                Already registered?
-                <a href="#" onclick="showLogin(); return false;">
-                    Login
-                </a>
-            </p>
+        
+<div id="otp-section" style="display: none;">
 
-        </div>
+    <label for="reg-otp">Email Verification Code</label>
+
+    <input type="text" id="reg-otp"
+        placeholder="Enter 6-digit OTP"
+        maxlength="6"
+        pattern="[0-9]{6}"
+        inputmode="numeric">
+
+    <button type="button" id="verify-otp-btn"
+        class="primary-btn">
+        Verify OTP & Create Account
+    </button>
+
+    <button type="button" id="resend-otp-btn"
+        class="primary-btn"
+        style="display: none; margin-top: 10px;">
+        Resend OTP
+    </button>
+
+</div>
+
+
+        <p class="register-text">
+            Already registered?
+            <a href="#" onclick="showLogin(); return false;">
+                Login
+            </a>
+        </p>
 
     </div>
+
+</div>
 
 
     <script src="script.js"></script>

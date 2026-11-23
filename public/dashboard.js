@@ -1129,7 +1129,7 @@ async function loadLostFoundItems() {
 
         filteredItems.forEach(item => {
             const card = document.createElement("div");
-            card.className = "complaint-card";
+            card.className = "lost-found-item-card";
 
             const title = document.createElement("h3");
             title.textContent = item.item_name;

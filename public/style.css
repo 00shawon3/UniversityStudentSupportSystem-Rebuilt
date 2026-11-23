@@ -1732,3 +1732,55 @@ a {
         font-size: 10px;
     }
 }
+/* ==========================================
+   LOST & FOUND ITEMS - CARD DESIGN
+========================================== */
+
+#lost-found-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.lost-found-item-card {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    padding: 20px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(18, 59, 103, 0.05);
+}
+
+.lost-found-item-card h3 {
+    margin: 0 0 5px;
+    color: #123B67;
+    font-size: 17px;
+}
+
+.lost-found-item-card p {
+    margin: 0;
+    color: #52677F;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.lost-found-item-card img {
+    width: auto;
+    max-width: 200px;
+    max-height: 180px;
+    object-fit: contain;
+    border-radius: 7px;
+}
+
+.lost-found-item-card button {
+    margin-top: 10px;
+}

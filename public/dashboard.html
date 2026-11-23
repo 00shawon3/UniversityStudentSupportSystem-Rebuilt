@@ -21,27 +21,62 @@
 
             <div class="sidebar-heading">MAIN MENU</div>
 
-            <nav class="sidebar-nav">
-                <a href="#dashboard-home" class="sidebar-link active">
-                    <span class="sidebar-icon">⌂</span>
-                    Dashboard
-                </a>
+            
+<nav class="sidebar-nav" id="student-sidebar-nav">
+    <a href="#dashboard-home" class="sidebar-link active">
+        <span class="sidebar-icon">⌂</span>
+        Dashboard
+    </a>
 
-                <a href="#student-services" class="sidebar-link">
-                    <span class="sidebar-icon">▦</span>
-                    Student Services
-                </a>
+    <a href="#student-services" class="sidebar-link">
+        <span class="sidebar-icon">▦</span>
+        Student Services
+    </a>
 
-                <a href="#complaint-section" class="sidebar-link">
-                    <span class="sidebar-icon">▤</span>
-                    My Complaints
-                </a>
+    <a href="#complaint-section" class="sidebar-link">
+        <span class="sidebar-icon">▤</span>
+        My Complaints
+    </a>
 
-                <a href="#profile-section" class="sidebar-link">
-                    <span class="sidebar-icon">◉</span>
-                    My Profile
-                </a>
-            </nav>
+    <a href="#profile-section" class="sidebar-link">
+        <span class="sidebar-icon">◉</span>
+        My Profile
+    </a>
+</nav>
+
+<nav class="sidebar-nav" id="admin-sidebar-nav" style="display: none;">
+    <button type="button" class="sidebar-link active"
+        onclick="showAdminSection('overview')">
+        <span class="sidebar-icon">⌂</span>
+        Overview
+    </button>
+
+    <button type="button" class="sidebar-link"
+        onclick="showAdminSection('complaints')">
+        <span class="sidebar-icon">▤</span>
+        Complaints
+    </button>
+
+    <button type="button" class="sidebar-link"
+        onclick="showAdminSection('notices')">
+        <span class="sidebar-icon">▣</span>
+        Notice Board
+    </button>
+
+    <button type="button" class="sidebar-link"
+        onclick="showAdminSection('lost-found')">
+        <span class="sidebar-icon">⌕</span>
+        Lost & Found
+    </button>
+
+<button type="button" class="sidebar-link"
+    onclick="showAdminSection('manage-admins')">
+    <span class="sidebar-icon">♙</span>
+    Manage Admins
+</button>
+
+</nav>
+
 
             <div class="sidebar-bottom">
                 <div class="sidebar-help">
@@ -504,103 +539,227 @@
 
 
             <!-- ADMIN DASHBOARD -->
-            <section id="admin-dashboard" style="display: none;">
 
-                <div class="dashboard-welcome">
-                    <div class="welcome-content">
-                        <p class="section-label">ADMINISTRATION PORTAL</p>
+<!-- ADMIN DASHBOARD -->
+<section id="admin-dashboard" style="display: none;">
 
-                        <h1>
-                            Welcome, <span id="admin-welcome-name">Admin</span>!
-                        </h1>
+    <!-- ADMIN OVERVIEW -->
+    <section id="admin-overview">
 
-                        <p>
-                            Manage student complaints and university notices.
-                        </p>
-                    </div>
-                </div>
+        <div class="dashboard-welcome">
+            <div class="welcome-content">
+                <p class="section-label">ADMINISTRATION PORTAL</p>
+
+                <h1>
+                    Welcome, <span id="admin-welcome-name">Admin</span>!
+                </h1>
+
+                <p>
+                    Manage student complaints, university notices
+                    and Lost & Found activities.
+                </p>
+            </div>
+        </div>
+
+        <div class="dashboard-section-heading">
+            <div>
+                <p class="section-label">ADMIN CONTROL PANEL</p>
+                <h2>Dashboard Overview</h2>
+                <p>Select a section from the sidebar to manage the system.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <article class="dashboard-card">
+                <h3>Complaints</h3>
+                <p>View and manage student complaints.</p>
+                <button type="button" class="service-action"
+                    onclick="showAdminSection('complaints')">
+                    Manage Complaints →
+                </button>
+            </article>
+
+            <article class="dashboard-card">
+                <h3>Notice Board</h3>
+                <p>Publish university notices.</p>
+                <button type="button" class="service-action"
+                    onclick="showAdminSection('notices')">
+                    Manage Notices →
+                </button>
+            </article>
+
+            <article class="dashboard-card">
+                <h3>Lost & Found</h3>
+                <p>Manage reported items and claim requests.</p>
+                <button type="button" class="service-action"
+                    onclick="showAdminSection('lost-found')">
+                    Manage Items →
+                </button>
+            </article>
+
+        </div>
+
+    </section>
+
+<!-- MANAGE ADMINS SECTION -->
+<section id="admin-manage-admins-section" style="display: none;">
+
+    <div class="dashboard-section-heading">
+        <div>
+            <p class="section-label">ADMINISTRATION</p>
+            <h2>Manage Admins</h2>
+            <p>Create and manage administrator accounts.</p>
+        </div>
+    </div>
+
+    <!-- CREATE NEW ADMIN -->
+    <div class="complaint-form-card">
+
+        <h3>Create New Admin</h3>
+
+        <form id="create-admin-form">
+
+            <label for="new-admin-name">Full Name</label>
+            <input type="text" id="new-admin-name"
+                placeholder="Enter admin name" required>
+
+            <label for="new-admin-student-id">Admin ID</label>
+            <input type="text" id="new-admin-student-id"
+                placeholder="Enter Admin ID" required>
+
+            <label for="new-admin-email">Email Address</label>
+            <input type="email" id="new-admin-email"
+                placeholder="Enter email address" required>
+
+            <label for="new-admin-department">Department</label>
+            <select id="new-admin-department" required>
+                <option value="">Select Department</option>
+                <option value="CSE">CSE</option>
+                <option value="EEE">EEE</option>
+                <option value="BBA">BBA</option>
+                <option value="English">English</option>
+                <option value="LLB">LLB</option>
+                <option value="Data Science">Data Science</option>
+            </select>
+
+            <label for="new-admin-password">Password</label>
+            <input type="password" id="new-admin-password"
+                placeholder="Create password" required>
+
+            <button type="submit" class="primary-btn">
+                Create Admin Account
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- EXISTING ADMINS -->
+    <div class="dashboard-section-heading">
+        <div>
+            <h2>Existing Admins</h2>
+        </div>
+    </div>
+
+    <div id="admin-list">
+        <p>Admin accounts will appear here.</p>
+    </div>
+
+</section>
 
 
-                <!-- PUBLISH NOTICE -->
-                <div class="dashboard-section-heading">
-                    <div>
-                        <p class="section-label">UNIVERSITY UPDATES</p>
-                        <h2>Publish New Notice</h2>
-                    </div>
-                </div>
+    <!-- ADMIN COMPLAINTS -->
+    <section id="admin-complaints-section" style="display: none;">
 
-                <div class="complaint-form-card">
+        <div class="dashboard-section-heading">
+            <div>
+                <p class="section-label">STUDENT SUPPORT</p>
+                <h2>Complaint Management</h2>
+            </div>
+        </div>
 
-                    <form id="notice-form">
+        <div id="admin-complaint-list">
+            <p>Loading complaints...</p>
+        </div>
 
-                        <label for="notice-title">Notice Title</label>
-
-                        <input
-                            type="text"
-                            id="notice-title"
-                            placeholder="Enter notice title"
-                            required
-                        >
-
-                        <label for="notice-description">
-                            Notice Description
-                        </label>
-
-                        <textarea
-                            id="notice-description"
-                            placeholder="Write notice details..."
-                            rows="5"
-                            required
-                        ></textarea>
-
-                        <button type="submit" class="primary-btn">
-                            Publish Notice →
-                        </button>
-
-                    </form>
-
-                </div>
+    </section>
 
 
-                <!-- ALL COMPLAINTS -->
-                <div class="dashboard-section-heading">
-                    <div>
-                        <p class="section-label">STUDENT SUPPORT</p>
-                        <h2>All Student Complaints</h2>
-                    </div>
-                </div>
+    <!-- ADMIN NOTICE BOARD -->
+    <section id="admin-notices-section" style="display: none;">
 
-                <div id="admin-complaint-list">
-                    <p>Loading complaints...</p>
-                </div>
+        <div class="dashboard-section-heading">
+            <div>
+                <p class="section-label">UNIVERSITY UPDATES</p>
+                <h2>Publish New Notice</h2>
+            </div>
+        </div>
+
+        <div class="complaint-form-card">
+
+            <form id="notice-form">
+
+                <label for="notice-title">Notice Title</label>
+
+                <input
+                    type="text"
+                    id="notice-title"
+                    placeholder="Enter notice title"
+                    required
+                >
+
+                <label for="notice-description">
+                    Notice Description
+                </label>
+
+                <textarea
+                    id="notice-description"
+                    placeholder="Write notice details..."
+                    rows="5"
+                    required
+                ></textarea>
+
+                <button type="submit" class="primary-btn">
+                    Publish Notice →
+                </button>
+
+            </form>
+
+        </div>
+       <div id="admin-notice-list"></div>
+    </section>
 
 
-                <!-- LOST & FOUND MANAGEMENT -->
-                <div class="dashboard-section-heading">
-                    <div>
-                        <p class="section-label">CAMPUS COMMUNITY</p>
-                        <h2>Lost & Found Management</h2>
-                    </div>
-                </div>
+    <!-- ADMIN LOST & FOUND -->
+    <section id="admin-lost-found-section" style="display: none;">
 
-                <div id="admin-lost-found-list">
-                    <p>Loading Lost & Found items...</p>
-                </div>
+        <div class="dashboard-section-heading">
+            <div>
+                <p class="section-label">CAMPUS COMMUNITY</p>
+                <h2>Lost & Found Management</h2>
+            </div>
+        </div>
 
+        <div id="admin-lost-found-list">
+            <p>Loading Lost & Found items...</p>
+        </div>
 
-                <!-- ITEM CLAIM MANAGEMENT -->
-                <div class="dashboard-section-heading">
-                    <div>
-                        <p class="section-label">STUDENT REQUESTS</p>
-                        <h2>Item Claim Requests</h2>
-                    </div>
-                </div>
+        <div class="dashboard-section-heading">
+            <div>
+                <p class="section-label">STUDENT REQUESTS</p>
+                <h2>Item Claim Requests</h2>
+            </div>
+        </div>
 
-                <div id="admin-claim-list">
-                    <p>Loading claim requests...</p>
-                </div>
+        <div id="admin-claim-list">
+            <p>Loading claim requests...</p>
+        </div>
 
-            </section>
+    </section>
+
+</section>
+
 
 
             <!-- FOOTER -->

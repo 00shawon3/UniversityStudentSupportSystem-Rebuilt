@@ -225,3 +225,174 @@ document.getElementById("verify-otp-btn").addEventListener("click", async functi
         showToast("Server connection failed.", "error");
     }
 });
+
+// ==========================================
+// PASSWORD RECOVERY FUNCTIONS
+// ==========================================
+
+// Open Forgot Password Modal
+function showForgotPassword() {
+    document.getElementById("login-modal").style.display = "none";
+    document.getElementById("register-modal").style.display = "none";
+
+    document.getElementById("forgot-password-modal").style.display = "flex";
+
+    // Reset all recovery steps
+    document.getElementById("forgot-email-section").style.display = "block";
+    document.getElementById("forgot-otp-section").style.display = "none";
+    document.getElementById("forgot-new-password-section").style.display = "none";
+
+    document.getElementById("forgot-email").value = "";
+    document.getElementById("forgot-otp").value = "";
+    document.getElementById("reset-new-password").value = "";
+    document.getElementById("reset-confirm-password").value = "";
+}
+
+// Close Forgot Password Modal
+function closeForgotPassword() {
+    document.getElementById("forgot-password-modal").style.display = "none";
+}
+
+
+// STEP 1: SEND PASSWORD RESET OTP
+document.getElementById("send-reset-otp-btn").addEventListener("click", async function() {
+
+    const email = document.getElementById("forgot-email").value.trim();
+
+    if (!email) {
+        showToast("Please enter your email address.", "error");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/forgot-password/send-otp", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            showToast(result.message || "Unable to send verification code.", "error");
+            return;
+        }
+
+        showToast(result.message, "success");
+
+        // Move to OTP verification step
+        document.getElementById("forgot-email-section").style.display = "none";
+        document.getElementById("forgot-otp-section").style.display = "block";
+
+    } catch (error) {
+        console.error("Password reset OTP error:", error);
+        showToast("Server connection failed.", "error");
+    }
+});
+
+
+// STEP 2: VERIFY PASSWORD RESET OTP
+document.getElementById("verify-reset-otp-btn").addEventListener("click", async function() {
+
+    const email = document.getElementById("forgot-email").value.trim();
+    const otp = document.getElementById("forgot-otp").value.trim();
+
+    if (!/^\d{6}$/.test(otp)) {
+        showToast("Enter a valid 6-digit verification code.", "error");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/forgot-password/verify-otp", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email, otp })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            showToast(result.message || "OTP verification failed.", "error");
+            return;
+        }
+
+        showToast(result.message, "success");
+
+        // Move to new password step only after successful verification
+        document.getElementById("forgot-otp-section").style.display = "none";
+        document.getElementById("forgot-new-password-section").style.display = "block";
+
+    } catch (error) {
+        console.error("OTP verification error:", error);
+        showToast("Server connection failed.", "error");
+    }
+});
+
+
+// STEP 3: RESET PASSWORD
+document.getElementById("reset-password-btn").addEventListener("click", async function() {
+
+    const email = document.getElementById("forgot-email").value.trim();
+    const newPassword = document.getElementById("reset-new-password").value;
+    const confirmPassword = document.getElementById("reset-confirm-password").value;
+
+    if (newPassword.length < 8) {
+        showToast("Password must be at least 8 characters.", "error");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showToast("Passwords do not match.", "error");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/forgot-password/reset", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email, newPassword })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            showToast(result.message || "Password reset failed.", "error");
+            return;
+        }
+
+        showToast(result.message, "success");
+
+        // Close recovery modal and return to login
+        closeForgotPassword();
+        showLogin();
+
+        // Clear login password field
+        document.getElementById("password").value = "";
+
+    } catch (error) {
+        console.error("Password reset error:", error);
+        showToast("Server connection failed.", "error");
+    }
+});
+// Keep logged-in users on Dashboard when using browser Back button
+window.addEventListener("pageshow", async function () {
+    try {
+        const response = await fetch("/api/me", {
+            method: "GET",
+            credentials: "same-origin"
+        });
+
+        if (response.ok) {
+            window.location.replace("/dashboard.html");
+        }
+
+    } catch (error) {
+        console.error("Session check error:", error);
+    }
+});

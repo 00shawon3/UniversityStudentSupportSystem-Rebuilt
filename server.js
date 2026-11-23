@@ -488,6 +488,596 @@ function isAdmin(req, res, next) {
 
     next();
 }
+// ==========================================
+// LOST & FOUND - STUDENT ROUTES
+// ==========================================
+
+// Get all Lost & Found items
+app.get("/api/lost-found", async (req, res) => {
+    try {
+        if (!req.session.studentId) {
+            return res.status(401).json({ message: "Please login first." });
+        }
+
+        const [items] = await db.query(`
+            SELECT
+                l.id,
+                l.item_type,
+                l.item_name,
+                l.description,
+                l.location,
+                l.reported_date,
+                l.image_path,
+                l.status,
+                l.created_at,
+                s.name AS student_name
+            FROM lost_found_items l
+            JOIN students s ON l.student_id = s.id
+            ORDER BY l.created_at DESC
+        `);
+
+        res.json({ items });
+
+    } catch (error) {
+        console.error("Lost & Found loading error:", error);
+        res.status(500).json({ message: "Failed to load Lost & Found items." });
+    }
+});
+
+
+// Submit Lost & Found item
+app.post(
+    "/api/lost-found",
+    (req, res, next) => {
+        if (!req.session.studentId) {
+            return res.status(401).json({ message: "Please login first." });
+        }
+        next();
+    },
+    upload.single("image"),
+    async (req, res) => {
+        try {
+            const {
+                item_type,
+                item_name,
+                description,
+                location,
+                reported_date
+            } = req.body;
+
+            if (!item_type || !item_name || !description || !location || !reported_date) {
+                return res.status(400).json({ message: "Please fill in all required fields." });
+            }
+
+            if (!["Lost", "Found"].includes(item_type)) {
+                return res.status(400).json({ message: "Invalid item type." });
+            }
+
+            const imagePath = req.file ? "/uploads/" + req.file.filename : null;
+
+            await db.query(
+                `INSERT INTO lost_found_items
+                (student_id, item_type, item_name, description, location, reported_date, image_path)
+                VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    req.session.studentId,
+                    item_type,
+                    item_name.trim(),
+                    description.trim(),
+                    location.trim(),
+                    reported_date,
+                    imagePath
+                ]
+            );
+
+            res.status(201).json({
+                message: "Lost & Found item submitted successfully."
+            });
+
+        } catch (error) {
+            console.error("Lost & Found submission error:", error);
+            res.status(500).json({ message: "Failed to submit item." });
+        }
+    }
+);
+
+
+// Submit claim request
+app.post("/api/lost-found/:id/claim", async (req, res) => {
+    try {
+        if (!req.session.studentId) {
+            return res.status(401).json({ message: "Please login first." });
+        }
+
+        const itemId = req.params.id;
+        const claimMessage = req.body.claim_message?.trim();
+
+        if (!claimMessage) {
+            return res.status(400).json({ message: "Please write a claim message." });
+        }
+
+        const [items] = await db.query(
+            "SELECT id, student_id, item_type, status FROM lost_found_items WHERE id = ?",
+            [itemId]
+        );
+
+        if (items.length === 0) {
+            return res.status(404).json({ message: "Item not found." });
+        }
+
+        const item = items[0];
+
+        if (item.item_type !== "Found" || item.status !== "Active") {
+            return res.status(400).json({ message: "This item cannot be claimed." });
+        }
+
+        if (Number(item.student_id) === Number(req.session.studentId)) {
+            return res.status(400).json({ message: "You cannot claim your own reported item." });
+        }
+
+        const [existingClaims] = await db.query(
+            `SELECT id FROM item_claims
+             WHERE item_id = ? AND student_id = ?
+             AND status IN ('Pending', 'Approved')`,
+            [itemId, req.session.studentId]
+        );
+
+        if (existingClaims.length > 0) {
+            return res.status(400).json({ message: "You have already submitted a claim for this item." });
+        }
+
+        await db.query(
+            `INSERT INTO item_claims (item_id, student_id, claim_message)
+             VALUES (?, ?, ?)`,
+            [itemId, req.session.studentId, claimMessage]
+        );
+
+        res.status(201).json({ message: "Claim request submitted successfully." });
+
+    } catch (error) {
+        console.error("Claim submission error:", error);
+        res.status(500).json({ message: "Failed to submit claim request." });
+    }
+});
+
+
+// Get logged-in student's claim requests
+app.get("/api/my-claims", async (req, res) => {
+    try {
+        if (!req.session.studentId) {
+            return res.status(401).json({ message: "Please login first." });
+        }
+
+        const [claims] = await db.query(`
+            SELECT
+                l.item_name,
+                l.item_type,
+                c.claim_message,
+                c.status,
+                c.created_at
+            FROM item_claims c
+            JOIN lost_found_items l ON c.item_id = l.id
+            WHERE c.student_id = ?
+            ORDER BY c.created_at DESC
+        `, [req.session.studentId]);
+
+        res.json({ claims });
+
+    } catch (error) {
+        console.error("My claims loading error:", error);
+        res.status(500).json({ message: "Failed to load your claims." });
+    }
+});
+
+
+// ==========================================
+// LOST & FOUND - ADMIN ROUTES
+// ==========================================
+
+// Admin: Get all Lost & Found items
+app.get("/api/admin/lost-found", isAdmin, async (req, res) => {
+    try {
+        const [items] = await db.query(`
+            SELECT
+                l.id,
+                l.item_type,
+                l.item_name,
+                l.description,
+                l.location,
+                l.reported_date,
+                l.image_path,
+                l.status,
+                l.created_at,
+                s.name AS student_name,
+                s.student_id,
+                s.department
+            FROM lost_found_items l
+            JOIN students s ON l.student_id = s.id
+            ORDER BY l.created_at DESC
+        `);
+
+        res.json({ items });
+
+    } catch (error) {
+        console.error("Admin Lost & Found error:", error);
+        res.status(500).json({ message: "Failed to load Lost & Found items." });
+    }
+});
+
+
+// Admin: Update Lost & Found item status
+app.patch("/api/admin/lost-found/:id/status", isAdmin, async (req, res) => {
+    try {
+        const { status } = req.body;
+
+        if (!["Active", "Resolved"].includes(status)) {
+            return res.status(400).json({ message: "Invalid item status." });
+        }
+
+        const [result] = await db.query(
+            "UPDATE lost_found_items SET status = ? WHERE id = ?",
+            [status, req.params.id]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: "Item not found." });
+        }
+
+        res.json({ message: "Item status updated successfully." });
+
+    } catch (error) {
+        console.error("Lost & Found status update error:", error);
+        res.status(500).json({ message: "Failed to update item status." });
+    }
+});
+
+
+// Admin: Delete Lost & Found item
+app.delete("/api/admin/lost-found/:id", isAdmin, async (req, res) => {
+    let connection;
+
+    try {
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+
+        await connection.query(
+            "DELETE FROM item_claims WHERE item_id = ?",
+            [req.params.id]
+        );
+
+        const [result] = await connection.query(
+            "DELETE FROM lost_found_items WHERE id = ?",
+            [req.params.id]
+        );
+
+        if (result.affectedRows === 0) {
+            await connection.rollback();
+            return res.status(404).json({ message: "Item not found." });
+        }
+
+        await connection.commit();
+
+        res.json({ message: "Item deleted successfully." });
+
+    } catch (error) {
+        if (connection) await connection.rollback();
+
+        console.error("Lost & Found delete error:", error);
+        res.status(500).json({ message: "Failed to delete item." });
+
+    } finally {
+        if (connection) connection.release();
+    }
+});
+
+
+// Admin: Get all item claim requests
+app.get("/api/admin/item-claims", isAdmin, async (req, res) => {
+    try {
+        const [claims] = await db.query(`
+            SELECT
+                c.id,
+                c.item_id,
+                l.item_name,
+                s.name AS student_name,
+                s.student_id AS student_code,
+                s.department,
+                s.email,
+                c.claim_message,
+                c.status,
+                c.created_at
+            FROM item_claims c
+            JOIN lost_found_items l ON c.item_id = l.id
+            JOIN students s ON c.student_id = s.id
+            ORDER BY c.created_at DESC
+        `);
+
+        res.json({ claims });
+
+    } catch (error) {
+        console.error("Admin item claims error:", error);
+        res.status(500).json({ message: "Failed to load claim requests." });
+    }
+});
+
+
+// Admin: Approve or reject claim request
+app.patch("/api/admin/item-claims/:id/status", isAdmin, async (req, res) => {
+    let connection;
+
+    try {
+        const { status } = req.body;
+
+        if (!["Approved", "Rejected"].includes(status)) {
+            return res.status(400).json({ message: "Invalid claim status." });
+        }
+
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+
+        const [claims] = await connection.query(
+            "SELECT id, item_id FROM item_claims WHERE id = ?",
+            [req.params.id]
+        );
+
+        if (claims.length === 0) {
+            await connection.rollback();
+            return res.status(404).json({ message: "Claim request not found." });
+        }
+
+        await connection.query(
+            "UPDATE item_claims SET status = ? WHERE id = ?",
+            [status, req.params.id]
+        );
+
+        if (status === "Approved") {
+            await connection.query(
+                "UPDATE lost_found_items SET status = 'Resolved' WHERE id = ?",
+                [claims[0].item_id]
+            );
+        }
+
+        await connection.commit();
+
+        res.json({ message: "Claim status updated successfully." });
+
+    } catch (error) {
+        if (connection) await connection.rollback();
+
+        console.error("Claim status update error:", error);
+        res.status(500).json({ message: "Failed to update claim status." });
+
+    } finally {
+        if (connection) connection.release();
+    }
+});
+// ==========================================
+// STUDENT: SUBMIT COMPLAINT
+// Image Upload is Optional
+// ==========================================
+
+app.post(
+    "/api/complaints",
+    (req, res, next) => {
+        if (!req.session.studentId) {
+            return res.status(401).json({
+                message: "Please login first."
+            });
+        }
+        next();
+    },
+    upload.single("image"),
+    async (req, res) => {
+        try {
+            const { title, description } = req.body;
+
+            if (!title?.trim() || !description?.trim()) {
+                return res.status(400).json({
+                    message: "Title and description are required."
+                });
+            }
+
+            const imagePath = req.file
+                ? "/uploads/" + req.file.filename
+                : null;
+
+            await db.execute(
+                `INSERT INTO complaints
+                (student_id, title, description, image_path)
+                VALUES (?, ?, ?, ?)`,
+                [
+                    req.session.studentId,
+                    title.trim(),
+                    description.trim(),
+                    imagePath
+                ]
+            );
+
+            return res.status(201).json({
+                message: "Complaint submitted successfully!"
+            });
+
+        } catch (error) {
+            console.error("Complaint submission error:", error);
+
+            return res.status(500).json({
+                message: "Failed to submit complaint."
+            });
+        }
+    }
+);
+
+// ==========================================
+// STUDENT: VIEW OWN COMPLAINTS
+// ==========================================
+
+app.get("/api/complaints", async (req, res) => {
+    try {
+        if (!req.session.studentId) {
+            return res.status(401).json({
+                message: "Please login first."
+            });
+        }
+
+        const [complaints] = await db.execute(
+            `SELECT
+                id,
+                title,
+                description,
+                image_path,
+                status,
+                created_at
+             FROM complaints
+             WHERE student_id = ?
+             ORDER BY created_at DESC`,
+            [req.session.studentId]
+        );
+
+        res.json({ complaints });
+
+    } catch (error) {
+        console.error("Student complaint loading error:", error);
+
+        res.status(500).json({
+            message: "Failed to load your complaints."
+        });
+    }
+});
+
+// Admin: View All Complaints
+app.get("/api/admin/complaints", isAdmin, async (req, res) => {
+    try {
+        const [complaints] = await db.execute(`
+            SELECT
+                c.id,
+                c.title,
+                c.description,
+                c.image_path,
+                c.status,
+                c.created_at,
+                s.name AS student_name,
+                s.student_id,
+                s.email,
+                s.department
+            FROM complaints c
+            JOIN students s ON c.student_id = s.id
+            ORDER BY c.created_at DESC
+        `);
+
+        res.json({ complaints });
+
+    } catch (error) {
+        console.error("Admin complaint loading error:", error);
+
+        res.status(500).json({
+            message: "Failed to load all complaints."
+        });
+    }
+});
+
+// ==========================================
+// ADMIN: DELETE COMPLAINT
+// ==========================================
+
+app.delete("/api/admin/complaints/:id", isAdmin, async (req, res) => {
+    try {
+        const complaintId = req.params.id;
+
+        const [result] = await db.execute(
+            "DELETE FROM complaints WHERE id = ?",
+            [complaintId]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "Complaint not found."
+            });
+        }
+
+        res.json({
+            message: "Complaint deleted successfully!"
+        });
+
+    } catch (error) {
+        console.error("Complaint deletion error:", error);
+
+        res.status(500).json({
+            message: "Failed to delete complaint."
+        });
+    }
+});
+
+// ==========================================
+// ADMIN: DELETE COMPLAINT
+// ==========================================
+
+app.delete("/api/admin/complaints/:id", isAdmin, async (req, res) => {
+    try {
+        const complaintId = req.params.id;
+
+        const [result] = await db.execute(
+            "DELETE FROM complaints WHERE id = ?",
+            [complaintId]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "Complaint not found."
+            });
+        }
+
+        res.json({
+            message: "Complaint deleted successfully!"
+        });
+
+    } catch (error) {
+        console.error("Complaint deletion error:", error);
+
+        res.status(500).json({
+            message: "Failed to delete complaint."
+        });
+    }
+});
+// ==========================================
+// ADMIN: UPDATE COMPLAINT STATUS
+// ==========================================
+
+app.patch("/api/admin/complaints/:id/status", isAdmin, async (req, res) => {
+    try {
+        const complaintId = req.params.id;
+        const { status } = req.body;
+
+        const allowedStatuses = ["Pending", "In Progress", "Resolved", "Rejected"];
+
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                message: "Invalid complaint status."
+            });
+        }
+
+        const [result] = await db.execute(
+            "UPDATE complaints SET status = ? WHERE id = ?",
+            [status, complaintId]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "Complaint not found."
+            });
+        }
+
+        res.json({
+            message: "Complaint status updated successfully!"
+        });
+
+    } catch (error) {
+        console.error("Complaint status update error:", error);
+
+        res.status(500).json({
+            message: "Failed to update complaint status."
+        });
+    }
+});
 
 // Student: View All Notices
 app.get("/api/notices", async (req, res) => {
@@ -550,7 +1140,553 @@ app.post("/api/admin/notices", isAdmin, async (req, res) => {
         });
     }
 });
+
+// Create New Admin Account
+app.post("/api/admin/admins", isAdmin, async (req, res) => {
+    try {
+        const {
+            name,
+            student_id,
+            email,
+            department,
+            password
+        } = req.body;
+
+        if (
+            !name?.trim() ||
+            !student_id?.trim() ||
+            !email?.trim() ||
+            !department?.trim() ||
+            !password
+        ) {
+            return res.status(400).json({
+                message: "All fields are required."
+            });
+        }
+
+        if (password.length < 6) {
+            return res.status(400).json({
+                message: "Password must be at least 6 characters."
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        await db.execute(
+            `INSERT INTO students
+            (name, student_id, email, department, password, role)
+            VALUES (?, ?, ?, ?, ?, 'admin')`,
+            [
+                name.trim(),
+                student_id.trim(),
+                email.trim().toLowerCase(),
+                department.trim(),
+                hashedPassword
+            ]
+        );
+
+        res.status(201).json({
+            message: "New admin account created successfully!"
+        });
+
+    } catch (error) {
+        console.error("Admin creation error:", error);
+
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({
+                message: "Student ID or email already exists."
+            });
+        }
+
+        res.status(500).json({
+            message: "Failed to create admin account."
+        });
+    }
+});
+
+// Get All Admin Accounts
+app.get("/api/admin/admins", isAdmin, async (req, res) => {
+    try {
+        const [admins] = await db.execute(
+            `SELECT id, name, student_id, email, department, created_at
+             FROM students
+             WHERE role = 'admin'
+             ORDER BY id ASC`
+        );
+
+        res.json(admins);
+
+    } catch (error) {
+        console.error("Loading admins error:", error);
+
+        res.status(500).json({
+            message: "Failed to load admin accounts."
+        });
+    }
+});
+
+
+// ==========================================
+// DELETE ADMIN ACCOUNT
+// ==========================================
+
+app.delete("/api/admin/admins/:id", isAdmin, async (req, res) => {
+
+    const targetId = Number(req.params.id);
+
+    if (!Number.isInteger(targetId) || targetId <= 0) {
+        return res.status(400).json({
+            message: "Invalid admin ID."
+        });
+    }
+
+    if (targetId === Number(req.session.studentId)) {
+        return res.status(403).json({
+            message: "You cannot delete your own admin account."
+        });
+    }
+
+    let connection;
+
+    try {
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+
+        const [admins] = await connection.execute(
+            "SELECT id FROM students WHERE role = 'admin' FOR UPDATE"
+        );
+
+        const targetExists = admins.some(
+            admin => Number(admin.id) === targetId
+        );
+
+        if (!targetExists) {
+            await connection.rollback();
+
+            return res.status(404).json({
+                message: "Admin account not found."
+            });
+        }
+
+        if (admins.length <= 1) {
+            await connection.rollback();
+
+            return res.status(400).json({
+                message: "The last admin account cannot be deleted."
+            });
+        }
+
+        await connection.execute(
+            "DELETE FROM students WHERE id = ? AND role = 'admin'",
+            [targetId]
+        );
+
+        await connection.commit();
+
+        res.json({
+            message: "Admin account deleted successfully!"
+        });
+
+    } catch (error) {
+
+        if (connection) {
+            await connection.rollback();
+        }
+
+        console.error("Admin deletion error:", error);
+
+        res.status(500).json({
+            message: "Failed to delete admin account."
+        });
+
+    } finally {
+        if (connection) {
+            connection.release();
+        }
+    }
+});
+
+
+// ==========================================
+// CHANGE ADMIN ROLE TO STUDENT
+// ==========================================
+
+app.patch("/api/admin/admins/:id/role", isAdmin, async (req, res) => {
+
+    const targetId = Number(req.params.id);
+
+    if (!Number.isInteger(targetId) || targetId <= 0) {
+        return res.status(400).json({
+            message: "Invalid admin ID."
+        });
+    }
+
+    if (targetId === Number(req.session.studentId)) {
+        return res.status(403).json({
+            message: "You cannot change your own admin role."
+        });
+    }
+
+    let connection;
+
+    try {
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+
+        const [admins] = await connection.execute(
+            "SELECT id FROM students WHERE role = 'admin' FOR UPDATE"
+        );
+
+        const targetExists = admins.some(
+            admin => Number(admin.id) === targetId
+        );
+
+        if (!targetExists) {
+            await connection.rollback();
+
+            return res.status(404).json({
+                message: "Admin account not found."
+            });
+        }
+
+        if (admins.length <= 1) {
+            await connection.rollback();
+
+            return res.status(400).json({
+                message: "The last admin cannot be demoted."
+            });
+        }
+
+        await connection.execute(
+            "UPDATE students SET role = 'student' WHERE id = ? AND role = 'admin'",
+            [targetId]
+        );
+
+        await connection.commit();
+
+        res.json({
+            message: "Admin role changed to Student successfully!"
+        });
+
+    } catch (error) {
+
+        if (connection) {
+            await connection.rollback();
+        }
+
+        console.error("Admin role change error:", error);
+
+        res.status(500).json({
+            message: "Failed to change admin role."
+        });
+
+    } finally {
+        if (connection) {
+            connection.release();
+        }
+    }
+});
+
+
+// ==========================================
+// PASSWORD RECOVERY - SEND OTP
+// ==========================================
+
+app.post("/api/forgot-password/send-otp", async (req, res) => {
+    try {
+        const email = req.body.email?.trim().toLowerCase();
+
+        if (!email) {
+            return res.status(400).json({
+                message: "Email address is required."
+            });
+        }
+
+        const [students] = await db.execute(
+            "SELECT id FROM students WHERE email = ? LIMIT 1",
+            [email]
+        );
+
+        if (students.length === 0) {
+            return res.status(404).json({
+                message: "No account found with this email address."
+            });
+        }
+
+        const [pending] = await db.execute(
+            `SELECT id,
+             TIMESTAMPDIFF(SECOND, created_at, NOW()) AS seconds_ago
+             FROM password_reset_otps
+             WHERE email = ?
+             ORDER BY id DESC LIMIT 1`,
+            [email]
+        );
+
+        if (pending.length > 0) {
+            if (pending[0].seconds_ago < 60) {
+                return res.status(429).json({
+                    message: "Please wait 60 seconds before requesting a new code."
+                });
+            }
+
+            await db.execute(
+                "DELETE FROM password_reset_otps WHERE email = ?",
+                [email]
+            );
+        }
+
+        const otp = crypto.randomInt(100000, 1000000).toString();
+        const otpHash = await bcrypt.hash(otp, 10);
+
+        await db.execute(
+            `INSERT INTO password_reset_otps
+             (email, otp_hash, expires_at)
+             VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 5 MINUTE))`,
+            [email, otpHash]
+        );
+
+        try {
+            await emailTransporter.sendMail({
+                from: process.env.EMAIL_USER,
+                to: email,
+                subject: "UniSupport - Password Reset Code",
+                text: `Your password reset code is ${otp}. It is valid for 5 minutes.`
+            });
+        } catch (emailError) {
+            await db.execute(
+                "DELETE FROM password_reset_otps WHERE email = ?",
+                [email]
+            );
+            throw emailError;
+        }
+
+        return res.json({
+            message: "Password reset code sent successfully to your email."
+        });
+
+    } catch (error) {
+        console.error("Password reset OTP error:", error);
+
+        return res.status(500).json({
+            message: "Unable to send password reset code."
+        });
+    }
+});
+
+
+// ==========================================
+// PASSWORD RECOVERY - VERIFY OTP
+// ==========================================
+
+app.post("/api/forgot-password/verify-otp", async (req, res) => {
+    try {
+        const email = req.body.email?.trim().toLowerCase();
+        const otp = req.body.otp?.trim();
+
+        if (!email || !otp) {
+            return res.status(400).json({
+                message: "Email and verification code are required."
+            });
+        }
+
+        if (!/^\d{6}$/.test(otp)) {
+            return res.status(400).json({
+                message: "Enter a valid 6-digit verification code."
+            });
+        }
+
+        const [rows] = await db.execute(
+            `SELECT * FROM password_reset_otps
+             WHERE email = ? AND expires_at > NOW()
+             ORDER BY id DESC LIMIT 1`,
+            [email]
+        );
+
+        if (rows.length === 0) {
+            return res.status(400).json({
+                message: "Code expired or not found. Please request a new code."
+            });
+        }
+
+        const resetRequest = rows[0];
+
+        if (resetRequest.verified_at) {
+            return res.json({
+                message: "Email already verified. You can set a new password."
+            });
+        }
+
+        if (resetRequest.attempts >= 5) {
+            await db.execute(
+                "DELETE FROM password_reset_otps WHERE id = ?",
+                [resetRequest.id]
+            );
+
+            return res.status(429).json({
+                message: "Too many incorrect attempts. Request a new code."
+            });
+        }
+
+        const isValid = await bcrypt.compare(
+            otp,
+            resetRequest.otp_hash
+        );
+
+        if (!isValid) {
+            await db.execute(
+                `UPDATE password_reset_otps
+                 SET attempts = attempts + 1
+                 WHERE id = ?`,
+                [resetRequest.id]
+            );
+
+            return res.status(400).json({
+                message: "Incorrect verification code."
+            });
+        }
+
+        await db.execute(
+            `UPDATE password_reset_otps
+             SET verified_at = NOW()
+             WHERE id = ?`,
+            [resetRequest.id]
+        );
+
+        return res.json({
+            message: "Email verified successfully. You can now set a new password."
+        });
+
+    } catch (error) {
+        console.error("Password verification error:", error);
+
+        return res.status(500).json({
+            message: "Unable to verify code. Please try again."
+        });
+    }
+});
+
+
+// ==========================================
+// PASSWORD RECOVERY - RESET PASSWORD
+// ==========================================
+
+app.post("/api/forgot-password/reset", async (req, res) => {
+    try {
+        const email = req.body.email?.trim().toLowerCase();
+        const { newPassword } = req.body;
+
+        if (!email || !newPassword) {
+            return res.status(400).json({
+                message: "Email and new password are required."
+            });
+        }
+
+        if (typeof newPassword !== "string" || newPassword.length < 8) {
+            return res.status(400).json({
+                message: "Password must be at least 8 characters."
+            });
+        }
+
+        const [rows] = await db.execute(
+            `SELECT id FROM password_reset_otps
+             WHERE email = ?
+             AND expires_at > NOW()
+             AND verified_at IS NOT NULL
+             ORDER BY id DESC LIMIT 1`,
+            [email]
+        );
+
+        if (rows.length === 0) {
+            return res.status(400).json({
+                message: "Please verify your email first or request a new code."
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+        const [result] = await db.execute(
+            "UPDATE students SET password = ? WHERE email = ?",
+            [hashedPassword, email]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "Account not found."
+            });
+        }
+
+        await db.execute(
+            "DELETE FROM password_reset_otps WHERE email = ?",
+            [email]
+        );
+
+        return res.json({
+            message: "Password reset successful! Please login with your new password."
+        });
+
+    } catch (error) {
+        console.error("Password reset error:", error);
+
+        return res.status(500).json({
+            message: "Unable to reset password. Please try again."
+        });
+    }
+});
+// ==========================================
+// LOGOUT
+// ==========================================
+
+app.post("/api/logout", (req, res) => {
+    if (!req.session) {
+        return res.json({ message: "Already logged out." });
+    }
+
+    req.session.destroy((error) => {
+        if (error) {
+            console.error("Logout error:", error);
+            return res.status(500).json({
+                message: "Failed to logout."
+            });
+        }
+
+        res.clearCookie("connect.sid");
+
+        return res.json({
+            message: "Logged out successfully."
+        });
+    });
+});
+
 // Start Server
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
+});
+
+// Admin: Delete Notice
+app.delete("/api/admin/notices/:id", isAdmin, async (req, res) => {
+    try {
+        const noticeId = req.params.id;
+
+        const [result] = await db.execute(
+            "DELETE FROM notices WHERE id = ?",
+            [noticeId]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "Notice not found."
+            });
+        }
+
+        res.json({
+            message: "Notice deleted successfully!"
+        });
+
+    } catch (error) {
+        console.error("Notice deletion error:", error.message);
+
+        res.status(500).json({
+            message: "Failed to delete notice."
+        });
+    }
 });

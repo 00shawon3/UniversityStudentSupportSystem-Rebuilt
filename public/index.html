@@ -339,6 +339,10 @@
                 <button type="submit" class="primary-btn">
                     Login
                 </button>
+                <button type="button" onclick="showForgotPassword()"
+                     class="forgot-password-link">
+                    Forgot Password?
+                </button>
 
             </form>
 
@@ -351,6 +355,99 @@
         </div>
 
     </div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div id="forgot-password-modal" class="login-modal" style="display: none;">
+
+    <div class="login-box">
+
+        <button class="close-btn" onclick="closeForgotPassword()">×</button>
+
+        <h2>Reset Password</h2>
+        <p>Recover access to your UniSupport account.</p>
+
+        <!-- STEP 1: ENTER EMAIL -->
+        <div id="forgot-email-section">
+
+            <label for="forgot-email">Email Address</label>
+            <input
+                type="email"
+                id="forgot-email"
+                placeholder="Enter your registered email"
+                required
+            >
+
+            <button
+                type="button"
+                id="send-reset-otp-btn"
+                class="primary-btn">
+                Send Verification Code
+            </button>
+
+        </div>
+
+        <!-- STEP 2: VERIFY OTP -->
+        <div id="forgot-otp-section" style="display: none;">
+
+            <label for="forgot-otp">Verification Code</label>
+            <input
+                type="text"
+                id="forgot-otp"
+                placeholder="Enter 6-digit code"
+                maxlength="6"
+                inputmode="numeric"
+            >
+
+            <button
+                type="button"
+                id="verify-reset-otp-btn"
+                class="primary-btn">
+                Verify Code
+            </button>
+
+        </div>
+
+        <!-- STEP 3: SET NEW PASSWORD -->
+        <div id="forgot-new-password-section" style="display: none;">
+
+            <label for="reset-new-password">New Password</label>
+            <input
+                type="password"
+                id="reset-new-password"
+                placeholder="Enter new password"
+                minlength="8"
+                required
+            >
+
+            <label for="reset-confirm-password">Confirm New Password</label>
+            <input
+                type="password"
+                id="reset-confirm-password"
+                placeholder="Confirm new password"
+                minlength="8"
+                required
+            >
+
+            <button
+                type="button"
+                id="reset-password-btn"
+                class="primary-btn">
+                Reset Password
+            </button>
+
+        </div>
+
+        <p class="register-text">
+            Remember your password?
+            <a href="#" onclick="closeForgotPassword(); showLogin(); return false;">
+                Back to Login
+            </a>
+        </p>
+
+    </div>
+
+</div>
+
 
 
     <!-- REGISTRATION MODAL -->

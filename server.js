@@ -9,6 +9,8 @@ const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 
 require("dotenv").config();
+console.log("SERVER FOLDER:", process.cwd());
+console.log("SERVER DB HOST:", process.env.DB_HOST);
 
 console.log("MY SERVER.JS IS RUNNING");
 
@@ -68,6 +70,8 @@ const db = mysql.createPool({
         }
         : undefined
 });
+console.log("ACTUAL MYSQL POOL HOST:", db.pool.config.connectionConfig.host);
+console.log("ACTUAL MYSQL POOL DATABASE:", db.pool.config.connectionConfig.database);
 
 // Test Database Connection
 db.getConnection()
@@ -162,7 +166,7 @@ app.post("/api/login", async (req, res) => {
     console.log("DB NAME:", process.env.DB_NAME);
 
     try {
-        const { identifier, password } = req.body;
+        const { identifier, password, requestedRole, rememberMe } = req.body;
 
         console.log("Login request received:", identifier);
 
@@ -199,8 +203,25 @@ app.post("/api/login", async (req, res) => {
             });
         }
 
+        // Optional role check for the redesigned login screen.
+        // Requests from older clients without requestedRole remain compatible.
+        if (requestedRole && !["student", "admin"].includes(requestedRole)) {
+            return res.status(400).json({
+                message: "Invalid account type selected."
+            });
+        }
+
+        if (requestedRole && student.role !== requestedRole) {
+            return res.status(403).json({
+                message: `This account is not registered as a ${requestedRole}. Please select the correct account type.`
+            });
+        }
+
         req.session.studentId = student.id;
         req.session.role = student.role;
+        req.session.cookie.maxAge = rememberMe
+            ? 1000 * 60 * 60 * 24 * 14
+            : 1000 * 60 * 60 * 2;
 
         res.json({
             message: "Login successful!",
@@ -488,6 +509,50 @@ function isAdmin(req, res, next) {
 
     next();
 }
+
+// ==========================================
+// ADMIN DASHBOARD - STATISTICS API
+// ==========================================
+
+app.get("/api/admin/statistics", isAdmin, async (req, res) => {
+    try {
+        const [students] = await db.execute(
+            "SELECT COUNT(*) AS total FROM students WHERE role = 'student'"
+        );
+
+        const [complaints] = await db.execute(
+            "SELECT COUNT(*) AS total FROM complaints"
+        );
+
+        const [pendingComplaints] = await db.execute(
+            "SELECT COUNT(*) AS total FROM complaints WHERE status = 'Pending'"
+        );
+
+        const [lostFound] = await db.execute(
+            "SELECT COUNT(*) AS total FROM lost_found_items"
+        );
+
+        const [notices] = await db.execute(
+            "SELECT COUNT(*) AS total FROM notices"
+        );
+
+        res.json({
+            totalStudents: students[0].total,
+            totalComplaints: complaints[0].total,
+            pendingComplaints: pendingComplaints[0].total,
+            totalLostFoundItems: lostFound[0].total,
+            totalNotices: notices[0].total
+        });
+
+    } catch (error) {
+        console.error("Dashboard statistics error:", error);
+
+        res.status(500).json({
+            message: "Failed to load dashboard statistics."
+        });
+    }
+});
+
 // ==========================================
 // LOST & FOUND - STUDENT ROUTES
 // ==========================================
@@ -1655,6 +1720,22 @@ app.post("/api/logout", (req, res) => {
             message: "Logged out successfully."
         });
     });
+});
+
+// Admin: Student Directory (minimal profile fields only)
+app.get("/api/admin/students", isAdmin, async (req, res) => {
+    try {
+        const [students] = await db.execute(
+            `SELECT id, name, student_id, email, department
+             FROM students
+             WHERE role = 'student'
+             ORDER BY name ASC`
+        );
+        res.json({ students });
+    } catch (error) {
+        console.error("Student directory loading error:", error);
+        res.status(500).json({ message: "Failed to load student directory." });
+    }
 });
 
 // Start Server

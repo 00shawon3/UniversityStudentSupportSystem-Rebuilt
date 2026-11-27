@@ -1,5 +1,10 @@
 node_modules/
 .env
+.env.*
+!.env.example
+uploads/*
+!uploads/.gitkeep
 .DS_Store
-ca.pem
-uploads/
+npm-debug.log*
+
+*.pem

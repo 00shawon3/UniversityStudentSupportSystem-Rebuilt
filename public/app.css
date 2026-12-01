@@ -608,3 +608,11 @@
     object-fit: contain;
     margin: 0 auto;
 }
+.campus-image {
+    display: block;
+    width: 100%;
+    max-width: 540px;
+    height: 190px;
+    object-fit: contain;
+    margin: 0 auto;
+}

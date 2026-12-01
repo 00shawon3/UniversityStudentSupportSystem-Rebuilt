@@ -600,3 +600,11 @@
 .exit-confirmation-actions button:hover {
     transform: translateY(-2px) !important;
 }
+.campus-image {
+    display: block;
+    width: 100%;
+    max-width: 540px;
+    height: 190px;
+    object-fit: contain;
+    margin: 0 auto;
+}

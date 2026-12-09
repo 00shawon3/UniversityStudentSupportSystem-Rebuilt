@@ -1103,37 +1103,6 @@ app.delete("/api/admin/complaints/:id", isAdmin, async (req, res) => {
 });
 
 // ==========================================
-// ADMIN: DELETE COMPLAINT
-// ==========================================
-
-app.delete("/api/admin/complaints/:id", isAdmin, async (req, res) => {
-    try {
-        const complaintId = req.params.id;
-
-        const [result] = await db.execute(
-            "DELETE FROM complaints WHERE id = ?",
-            [complaintId]
-        );
-
-        if (result.affectedRows === 0) {
-            return res.status(404).json({
-                message: "Complaint not found."
-            });
-        }
-
-        res.json({
-            message: "Complaint deleted successfully!"
-        });
-
-    } catch (error) {
-        console.error("Complaint deletion error:", error);
-
-        res.status(500).json({
-            message: "Failed to delete complaint."
-        });
-    }
-});
-// ==========================================
 // ADMIN: UPDATE COMPLAINT STATUS
 // ==========================================
 
@@ -1767,11 +1736,6 @@ app.get("/api/admin/students", isAdmin, async (req, res) => {
     }
 });
 
-// Start Server
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
-});
-
 // Admin: Delete Notice
 app.delete("/api/admin/notices/:id", isAdmin, async (req, res) => {
     try {
@@ -1799,4 +1763,12 @@ app.delete("/api/admin/notices/:id", isAdmin, async (req, res) => {
             message: "Failed to delete notice."
         });
     }
+});
+
+// ==========================================
+// START SERVER
+// ==========================================
+
+app.listen(PORT, () => {
+    console.log(`Server is running on http://localhost:${PORT}`);
 });

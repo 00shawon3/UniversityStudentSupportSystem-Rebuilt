@@ -1771,3 +1771,47 @@ app.delete("/api/admin/notices/:id", isAdmin, async (req, res) => {
         });
     }
 });
+
+// Temporary TiDB Network Connection Test
+app.get("/api/db-network-check", (req, res) => {
+    const net = require("net");
+
+    const host = process.env.DB_HOST;
+    const port = Number(process.env.DB_PORT || 4000);
+
+    if (!host) {
+        return res.status(500).json({
+            reachable: false,
+            error: "DB_HOST is missing"
+        });
+    }
+
+    const socket = net.createConnection({ host, port });
+
+    socket.setTimeout(7000);
+
+    socket.once("connect", () => {
+        socket.destroy();
+
+        res.json({
+            reachable: true,
+            message: "TiDB TCP connection successful"
+        });
+    });
+
+    socket.once("timeout", () => {
+        socket.destroy();
+
+        res.status(504).json({
+            reachable: false,
+            error: "Connection timed out"
+        });
+    });
+
+    socket.once("error", (error) => {
+        res.status(502).json({
+            reachable: false,
+            error: error.code || "Connection failed"
+        });
+    });
+});

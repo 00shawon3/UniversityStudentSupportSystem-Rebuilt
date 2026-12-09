@@ -143,7 +143,93 @@ function empty(title,desc){return `<div class="empty-state"><i data-lucide="inbo
 function renderStudentComplaints(){const list=state.complaints.filter(c=>(state.complaintFilter==='All'||c.status===state.complaintFilter)&&(`${c.title} ${c.description}`).toLowerCase().includes(state.complaintSearch.toLowerCase()));return `<div class="view-stack">${pageHeading('STUDENT SUPPORT LEDGER','My Support Tickets','Track the status of your submitted complaints.',`<button class="btn-gold" onclick="openComplaintModal()"><i data-lucide="plus"></i> Submit Complaint</button>`)}<div class="filter-row">${['All','Pending','In Progress','Resolved','Rejected'].map(x=>`<button class="filter-chip ${state.complaintFilter===x?'active':''}" onclick="state.complaintFilter='${x}';renderView()">${x}</button>`).join('')}</div><div class="card-grid">${list.length?list.map(c=>`<article class="ticket-card"><div class="ticket-head"><span class="eyebrow">TICKET #${esc(c.id)}</span>${statusBadge(c.status)}</div><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p>${c.image_path?`<img class="image-preview" src="${esc(c.image_path)}" alt="Complaint attachment">`:''}<div class="ticket-meta"><span>${esc(dateText(c.created_at))}</span><span>Campus Support</span></div></article>`).join(''):empty('No matching tickets','Try another status filter or submit a new complaint.')}</div></div>`;}
 function renderAdminComplaints(){const list=state.complaints.filter(c=>`${c.title} ${c.description} ${c.student_name||''} ${c.student_id||''} ${c.id}`.toLowerCase().includes(state.complaintSearch.toLowerCase()));return `<div class="view-stack">${pageHeading('RESOLUTION DESK','Complaints Management','Review submitted tickets and update resolution status.',`<input class="field-control search-control" placeholder="Search ID, title, student..." value="${esc(state.complaintSearch)}" oninput="state.complaintSearch=this.value;renderView()"><button class="btn-outline" onclick="exportComplaints()"><i data-lucide="download"></i> Export CSV</button>`)}<div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Student</th><th>Submitted</th><th>Status</th><th>Update</th></tr></thead><tbody>${list.length?list.map(c=>`<tr><td><strong>${esc(c.title)}</strong><div class="muted-line">#${esc(c.id)} · ${esc(c.description.slice(0,90))}</div>${c.image_path?`<a class="text-link" target="_blank" href="${esc(c.image_path)}">View attachment</a>`:''}</td><td>${esc(c.student_name||'Student')}<div class="muted-line">${esc(c.student_id||'')}</div></td><td>${esc(dateText(c.created_at))}</td><td>${statusBadge(c.status)}</td><td><select class="field-control" onchange="updateComplaintStatus(${Number(c.id)},this.value)">${['Pending','In Progress','Resolved','Rejected'].map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join(''):`<tr><td colspan="5">${empty('No complaints','No tickets found for this search.')}</td></tr>`}</tbody></table></div></div>`;}
 function renderNotices(){const list=state.notices.filter(n=>(state.noticeFilter==='All'||state.noticeFilter===n.category)&&`${n.title} ${n.description}`.toLowerCase().includes(state.noticeSearch.toLowerCase()));const action=state.mode==='admin'?`<button class="btn-gold" onclick="openNoticeModal()"><i data-lucide="plus"></i> Publish Notice</button>`:'';return `<div class="view-stack">${pageHeading('OFFICIAL GAZETTE','University Notice Board','Official announcements and academic circulars.',action)}<div class="page-tools"><input class="field-control search-control" placeholder="Search notices..." value="${esc(state.noticeSearch)}" oninput="state.noticeSearch=this.value;renderView()"></div><div class="filter-row"><span class="filter-chip active">All Official Notices</span></div><div class="view-stack">${list.length?list.map(n=>`<article class="ticket-card notice-card" style="cursor:pointer" onclick="openNoticeReader(${Number(n.id)})"><div class="ticket-head"><span class="eyebrow">UNIVERSITY CIRCULAR · ${esc(dateText(n.created_at))}</span><span class="status-badge">${esc(n.admin_name||'Administration')}</span></div><h3>${esc(n.title)}</h3><p>${esc(n.description)}</p>${state.mode==='admin'?`<div class="inline-actions"><button class="btn-small danger" onclick="event.stopPropagation();deleteNotice(${Number(n.id)})">Delete Notice</button></div>`:''}</article>`).join(''):empty('No notices available','Published notices will appear here.')}</div></div>`;}
-function renderLostFound(){const list=state.items.filter(i=>(state.lostFilter==='All'||state.lostFilter===i.item_type)&&`${i.item_name} ${i.location} ${i.description}`.toLowerCase().includes(state.lostSearch.toLowerCase()));const action=state.mode==='student'?`<button class="btn-gold" onclick="openLostItemModal()"><i data-lucide="package-plus"></i> Report Item</button>`:'';return `<div class="view-stack">${pageHeading('CAMPUS SECURITY REGISTRY','Lost & Found Vault','Report lost belongings or help return found items.',`${action}${state.mode==='admin'?`<button class=\"btn-outline\" onclick=\"navigateTo('claims')\"><i data-lucide=\"clipboard-check\"></i> Review Claims (${state.adminClaims.length})</button>`:`<button class=\"btn-outline\" onclick=\"navigateTo('claims')\"><i data-lucide=\"clipboard-check\"></i> My Claims (${state.myClaims.length})</button>`}`)}<div class="page-tools"><input class="field-control search-control" placeholder="Search item or building..." value="${esc(state.lostSearch)}" oninput="state.lostSearch=this.value;renderView()"></div><div class="filter-row">${['All','Lost','Found'].map(x=>`<button class="filter-chip ${state.lostFilter===x?'active':''}" onclick="state.lostFilter='${x}';renderView()">${x}</button>`).join('')}</div><div class="card-grid">${list.length?list.map(i=>`<article class="item-card"><div class="item-head"><span class="status-badge ${i.item_type==='Found'?'approved':''}">${esc(i.item_type)} Item</span>${statusBadge(i.status)}</div><h3>${esc(i.item_name)}</h3><p><i data-lucide="map-pin" style="width:14px;display:inline"></i> ${esc(i.location)}</p><p>${esc(i.description)}</p>${i.image_path?`<img class="image-preview" src="${esc(i.image_path)}" alt="${esc(i.item_name)}">`:''}<div class="ticket-meta"><span>Reported ${esc(dateText(i.reported_date||i.created_at))}</span><span>${esc(i.student_name||'Campus member')}</span></div>${state.mode==='student'&&i.item_type==='Found'&&i.status==='Active'?`<div class="inline-actions"><button class="btn-gold" onclick="openClaimModal(${Number(i.id)})">Claim Item</button></div>`:''}${state.mode==='admin'?`<div class="inline-actions"><button class="btn-small" onclick="updateLostStatus(${Number(i.id)},'${i.status==='Active'?'Resolved':'Active'}')">Mark ${i.status==='Active'?'Resolved':'Active'}</button><button class="btn-small danger" onclick="deleteLostItem(${Number(i.id)})">Delete</button></div>`:''}</article>`).join(''):empty('No items found','Try a different filter or report an item.')}</div></div>`;}
+
+function renderLostFound(){
+    const list=state.items.filter(i=>
+        (state.lostFilter==='All'||state.lostFilter===i.item_type)&&
+        `${i.item_name} ${i.location} ${i.description}`
+            .toLowerCase()
+            .includes(state.lostSearch.toLowerCase())
+    );
+
+    const action=state.mode==='student'
+        ? `<button class="btn-gold" onclick="openLostItemModal()"><i data-lucide="package-plus"></i> Report Item</button>`
+        : '';
+
+    return `<div class="view-stack">
+        ${pageHeading(
+            'CAMPUS SECURITY REGISTRY',
+            'Lost & Found Vault',
+            'Report lost belongings or help return found items.',
+            `${action}${state.mode==='admin'
+                ? `<button class="btn-outline" onclick="navigateTo('claims')"><i data-lucide="clipboard-check"></i> Review Claims (${state.adminClaims.length})</button>`
+                : `<button class="btn-outline" onclick="navigateTo('claims')"><i data-lucide="clipboard-check"></i> My Claims (${state.myClaims.length})</button>`}`
+        )}
+
+        <div class="page-tools">
+            <input
+                id="lost-found-search"
+                class="field-control search-control"
+                placeholder="Search item or building..."
+                value="${esc(state.lostSearch)}"
+                oninput="state.lostSearch=this.value;filterLostFoundResults()"
+            >
+        </div>
+
+        <div class="filter-row">
+            ${['All','Lost','Found'].map(x=>
+                `<button class="filter-chip ${state.lostFilter===x?'active':''}"
+                onclick="state.lostFilter='${x}';renderView()">${x}</button>`
+            ).join('')}
+        </div>
+
+        <div class="card-grid" id="lost-found-results">
+            ${renderLostFoundCards(list)}
+        </div>
+    </div>`;
+}
+
+function renderLostFoundCards(list){
+    return list.length
+        ? list.map(i=>`<article class="item-card">
+            <div class="item-head">
+                <span class="status-badge ${i.item_type==='Found'?'approved':''}">${esc(i.item_type)} Item</span>
+                ${statusBadge(i.status)}
+            </div>
+            <h3>${esc(i.item_name)}</h3>
+            <p><i data-lucide="map-pin" style="width:14px;display:inline"></i> ${esc(i.location)}</p>
+            <p>${esc(i.description)}</p>
+            ${i.image_path?`<img class="image-preview" src="${esc(i.image_path)}" alt="${esc(i.item_name)}">`:''}
+            <div class="ticket-meta">
+                <span>Reported ${esc(dateText(i.reported_date||i.created_at))}</span>
+                <span>${esc(i.student_name||'Campus member')}</span>
+            </div>
+            ${state.mode==='student'&&i.item_type==='Found'&&i.status==='Active'
+                ? `<div class="inline-actions"><button class="btn-gold" onclick="openClaimModal(${Number(i.id)})">Claim Item</button></div>`
+                : ''}
+            ${state.mode==='admin'
+                ? `<div class="inline-actions">
+                    <button class="btn-small" onclick="updateLostStatus(${Number(i.id)},'${i.status==='Active'?'Resolved':'Active'}')">Mark ${i.status==='Active'?'Resolved':'Active'}</button>
+                    <button class="btn-small danger" onclick="deleteLostItem(${Number(i.id)})">Delete</button>
+                </div>`
+                : ''}
+        </article>`).join('')
+        : empty('No items found','Try a different filter or report an item.');
+}
+
+function filterLostFoundResults(){
+    const list=state.items.filter(i=>
+        (state.lostFilter==='All'||state.lostFilter===i.item_type)&&
+        `${i.item_name} ${i.location} ${i.description}`
+            .toLowerCase()
+            .includes(state.lostSearch.toLowerCase())
+    );
+
+    $('lost-found-results').innerHTML=renderLostFoundCards(list);
+
+    if(window.lucide) lucide.createIcons();
+}
+
 function renderMyClaims(){return `<div class="view-stack">${pageHeading('OWNERSHIP VERIFICATION','My Claim Requests','Check the review status of claims you have submitted.',`<button class="btn-outline" onclick="navigateTo('lost-found')">← Back to Lost & Found</button>`)}<div class="table-wrap"><table><thead><tr><th>Item</th><th>Claim Message</th><th>Status</th><th>Submitted</th></tr></thead><tbody>${state.myClaims.length?state.myClaims.map(c=>`<tr><td><strong>${esc(c.item_name)}</strong><div class="muted-line">${esc(c.item_type)}</div></td><td>${esc(c.claim_message)}</td><td>${statusBadge(c.status)}</td><td>${esc(dateText(c.created_at))}</td></tr>`).join(''):`<tr><td colspan="4">${empty('No claim requests','Your submitted claims will appear here.')}</td></tr>`}</tbody></table></div></div>`;}
 function renderAdminClaims(){return `<div class="view-stack">${pageHeading('CAMPUS PROPERTY DESK','Claim Requests','Review ownership claims for found items.',`<button class="btn-outline" onclick="navigateTo('lost-found')">← Back to Lost & Found</button>`)}<div class="table-wrap"><table><thead><tr><th>Found Item</th><th>Claimant</th><th>Message</th><th>Status</th><th>Decision</th></tr></thead><tbody>${state.adminClaims.length?state.adminClaims.map(c=>`<tr><td><strong>${esc(c.item_name)}</strong></td><td>${esc(c.student_name)}<div class="muted-line">${esc(c.student_code)}</div></td><td>${esc(c.claim_message)}</td><td>${statusBadge(c.status)}</td><td><div class="table-actions"><button class="btn-small gold" ${c.status!=='Pending'?'disabled':''} onclick="updateClaimStatus(${Number(c.id)},'Approved')">Approve</button><button class="btn-small danger" ${c.status!=='Pending'?'disabled':''} onclick="updateClaimStatus(${Number(c.id)},'Rejected')">Reject</button></div></td></tr>`).join(''):`<tr><td colspan="5">${empty('No claim requests','Student claims will appear here.')}</td></tr>`}</tbody></table></div></div>`;}
 function renderProfile(){const u=state.user;return `<div class="view-stack">${pageHeading('DIGITAL CREDENTIAL','Smart ID & Academic Profile','Your university identity and account details.')}<div class="profile-grid"><section class="smart-id"><div class="smart-id-top"><div><strong>UNISUPPORT UNIVERSITY</strong><small>OFFICIAL STUDENT SMART ID</small></div><span class="status-badge approved">VERIFIED</span></div><div class="smart-id-body"><div class="smart-id-avatar">${esc(initials(u.name))}</div><div><h3>${esc(u.name)}</h3><p>${esc(u.department||'University Department')}</p><p>ID: ${esc(u.student_id||'—')}</p></div></div><div class="smart-id-footer"><span>STUDENT CREDENTIAL</span><span>UNISUPPORT · ${esc(String(u.id||'').padStart(4,'0'))}</span></div></section><div class="profile-details"><div class="detail-item"><small>FULL NAME</small><strong>${esc(u.name)}</strong></div><div class="detail-item"><small>UNIVERSITY ID</small><strong>${esc(u.student_id)}</strong></div><div class="detail-item"><small>EMAIL ADDRESS</small><strong>${esc(u.email)}</strong></div><div class="detail-item"><small>DEPARTMENT</small><strong>${esc(u.department||'—')}</strong></div><div class="detail-item"><small>ACCOUNT ROLE</small><strong>${esc(u.role)}</strong></div></div></div></div>`;}

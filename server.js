@@ -6,7 +6,6 @@ const bcrypt = require("bcrypt");
 const multer = require("multer");
 const fs = require("fs");
 const crypto = require("crypto");
-const nodemailer = require("nodemailer");
 
 require("dotenv").config();
 console.log("SERVER FOLDER:", process.cwd());
@@ -15,25 +14,57 @@ console.log("SERVER DB HOST:", process.env.DB_HOST);
 console.log("MY SERVER.JS IS RUNNING");
 
 const app = express();
-// Gmail Email Configuration
-const emailTransporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_APP_PASSWORD
-    }
-});
-
-emailTransporter.verify((error) => {
-    if (error) {
-        console.error("Gmail Connection Failed:", error.message);
-    } else {
-        console.log("Gmail Connection Successful!");
-    }
-});
 const PORT = process.env.PORT || 3000;
 
-// Gmail Email Configuration
+// ==========================================
+// BREVO EMAIL API CONFIGURATION
+// ==========================================
+
+async function sendBrevoEmail(to, subject, textContent) {
+    if (!process.env.BREVO_API_KEY) {
+        throw new Error("BREVO_API_KEY is not configured.");
+    }
+
+    if (!process.env.EMAIL_USER) {
+        throw new Error("EMAIL_USER sender address is not configured.");
+    }
+
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+            "accept": "application/json",
+            "api-key": process.env.BREVO_API_KEY,
+            "content-type": "application/json"
+        },
+        body: JSON.stringify({
+            sender: {
+                name: "UniSupport",
+                email: process.env.EMAIL_USER
+            },
+            to: [{ email: to }],
+            subject,
+            textContent
+        })
+    });
+
+    const responseText = await response.text();
+    let result = {};
+
+    if (responseText) {
+        try {
+            result = JSON.parse(responseText);
+        } catch {
+            result = { message: responseText };
+        }
+    }
+
+    if (!response.ok) {
+        throw new Error(`Brevo API error (${response.status}): ${JSON.stringify(result)}`);
+    }
+
+    console.log("Brevo email accepted:", result.messageId || "success");
+    return result;
+}
 
 
 
@@ -315,12 +346,11 @@ if (pending.length > 0) {
         );
 
         try {
-            await emailTransporter.sendMail({
-                from: process.env.EMAIL_USER,
-                to: email,
-                subject: "UniSupport - Email Verification OTP",
-                text: `Your UniSupport registration OTP is ${otp}. It is valid for 5 minutes.`
-            });
+            await sendBrevoEmail(
+                email,
+                "UniSupport - Email Verification OTP",
+                `Your UniSupport registration OTP is ${otp}. It is valid for 5 minutes.`
+            );
         } catch (emailError) {
             await db.execute(
                 "DELETE FROM registration_otps WHERE email = ?",
@@ -1511,12 +1541,11 @@ app.post("/api/forgot-password/send-otp", async (req, res) => {
         );
 
         try {
-            await emailTransporter.sendMail({
-                from: process.env.EMAIL_USER,
-                to: email,
-                subject: "UniSupport - Password Reset Code",
-                text: `Your password reset code is ${otp}. It is valid for 5 minutes.`
-            });
+            await sendBrevoEmail(
+                email,
+                "UniSupport - Password Reset Code",
+                `Your password reset code is ${otp}. It is valid for 5 minutes.`
+            );
         } catch (emailError) {
             await db.execute(
                 "DELETE FROM password_reset_otps WHERE email = ?",
@@ -1770,48 +1799,4 @@ app.delete("/api/admin/notices/:id", isAdmin, async (req, res) => {
             message: "Failed to delete notice."
         });
     }
-});
-
-// Temporary TiDB Network Connection Test
-app.get("/api/db-network-check", (req, res) => {
-    const net = require("net");
-
-    const host = process.env.DB_HOST;
-    const port = Number(process.env.DB_PORT || 4000);
-
-    if (!host) {
-        return res.status(500).json({
-            reachable: false,
-            error: "DB_HOST is missing"
-        });
-    }
-
-    const socket = net.createConnection({ host, port });
-
-    socket.setTimeout(7000);
-
-    socket.once("connect", () => {
-        socket.destroy();
-
-        res.json({
-            reachable: true,
-            message: "TiDB TCP connection successful"
-        });
-    });
-
-    socket.once("timeout", () => {
-        socket.destroy();
-
-        res.status(504).json({
-            reachable: false,
-            error: "Connection timed out"
-        });
-    });
-
-    socket.once("error", (error) => {
-        res.status(502).json({
-            reachable: false,
-            error: error.code || "Connection failed"
-        });
-    });
 });
